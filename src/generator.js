@@ -328,6 +328,228 @@ const INDUSTRY_PRESETS = {
       { q: 'How soon are lab reports ready?', a: 'Most routine pathology reports are available the same day.' },
       { q: 'Where are you located?', a: 'Our clinic and service desk are located at our listed office address with easy street access.' }
     ]
+  },
+  education: {
+    badge: 'Accredited Learning & Career Development',
+    defaultTagline: 'Empowering students and professionals with practical training, mentorship, and recognized certification.',
+    servicesTitle: 'Programs & Training Tracks',
+    services: [
+      { title: 'Professional Skill Bootcamps', desc: 'Hands-on workshops designed around real industry workflows and job-ready portfolios.' },
+      { title: 'Academic & Exam Coaching', desc: 'Structured curriculum, mock assessments, and personalized mentoring for top results.' },
+      { title: 'Corporate Team Training', desc: 'Customized upskilling modules delivered at your workplace or online.' },
+      { title: 'Career & Admission Advisory', desc: 'One-on-one counseling, documentation review, and placement guidance.' },
+      { title: 'Hybrid Live & Recorded Classes', desc: 'Interactive classroom sessions paired with flexible digital study resources.' },
+      { title: 'Certification & Assessment', desc: 'Verified completion certificates backed by practical project evaluations.' }
+    ],
+    projectsTitle: 'Featured Learning Initiatives',
+    projects: [
+      { tag: 'Job Track', title: 'Career Readiness Fellowship', meta: '90% Placement Support', desc: 'Intensive 12-week guided training with live capstone evaluations.' },
+      { tag: 'Corporate', title: 'Enterprise Productivity Program', meta: '250+ Staff Trained', desc: 'Tailored operational and digital fluency workshops for partner firms.' },
+      { tag: 'Coaching', title: 'National Exam Prep Cohort', meta: 'Small Batch Mentoring', desc: 'Weekly progress diagnostics with senior subject instructors.' },
+      { tag: 'Workshop', title: 'Weekend Executive Seminars', meta: 'Industry Guest Speakers', desc: 'Focused practical clinics for working managers and founders.' }
+    ],
+    pillars: [
+      { title: 'Experienced Instructors', desc: 'Learn directly from practitioners and qualified educators.' },
+      { title: 'Small Batch Attention', desc: 'Interactive classes ensuring every learner receives feedback.' },
+      { title: 'Updated Curriculum', desc: 'Course materials continuously refreshed to match current standards.' },
+      { title: 'Clear Fee Structure', desc: 'Transparent admission details with zero hidden charges.' }
+    ],
+    testimonials: [
+      { quote: 'The instructors were patient and practical. I landed my job right after finishing the capstone.', author: 'Sajib Rahman', role: 'Graduate' },
+      { quote: 'Very organized schedule and clear study materials for every module.', author: 'Nabila Islam', role: 'Student' },
+      { quote: 'Our staff gained real confidence after their corporate training series.', author: 'Faisal Mahmud', role: 'HR Manager' }
+    ],
+    faqs: [
+      { q: 'How do I enroll in an upcoming batch?', a: 'Call our admission desk or send your preferred course through the inquiry form below.' },
+      { q: 'Do you provide certificates?', a: 'Yes, verified completion certificates are issued upon finishing coursework and assessments.' },
+      { q: 'Are weekend or evening schedules available?', a: 'Yes, flexible slots are offered for both full-time students and working professionals.' },
+      { q: 'Can I visit the campus before enrolling?', a: 'Yes, you are welcome to visit our listed address during office hours for counseling.' }
+    ]
+  },
+  logistics: {
+    badge: 'Reliable Freight, Courier & Fleet Logistics',
+    defaultTagline: 'Moving cargo, parcels, and commercial shipments safely on schedule across every route.',
+    servicesTitle: 'Logistics & Delivery Solutions',
+    services: [
+      { title: 'Express Parcel & Document Courier', desc: 'Fast door-to-door pickup and verified proof of delivery for urgent packages.' },
+      { title: 'Commercial Freight & Trucking', desc: 'Full-truckload and part-load transport for factories, warehouses, and distributors.' },
+      { title: 'Warehousing & Inventory Handling', desc: 'Secure short-term and long-term storage with organized dispatch tracking.' },
+      { title: 'E-Commerce Fulfillment', desc: 'Cash-on-delivery reconciliation, returns handling, and daily merchant pickups.' },
+      { title: 'Dedicated Corporate Fleet', desc: 'Contracted daily routes tailored for recurring B2B supply chains.' },
+      { title: 'Live Dispatch Support Desk', desc: 'Direct phone tracking updates and proactive route coordination.' }
+    ],
+    projectsTitle: 'Operational Routes & Contracts',
+    projects: [
+      { tag: 'B2B Fleet', title: 'Daily Inter-District Retail Distribution', meta: '99.2% On-Time Rate', desc: 'Managed scheduled multi-stop store replenishment across 18 hubs.' },
+      { tag: 'E-Commerce', title: 'Merchant Next-Day Delivery Network', meta: 'Same-Day Pickup', desc: 'Handled high-volume parcel sorting and rapid COD settlement.' },
+      { tag: 'Freight', title: 'Industrial Machinery Relocation', meta: 'Insured Heavy Haulage', desc: 'Executed safe loading, transit, and unloading under strict timeline.' },
+      { tag: 'Warehousing', title: 'Regional Hub Consolidation', meta: 'Barcode Tracked', desc: 'Reduced dispatch turnaround time by streamlining pallet staging.' }
+    ],
+    pillars: [
+      { title: 'Zero-Tamper Cargo Care', desc: 'Strict handling protocols and sealed dispatch verification.' },
+      { title: 'Predictable Transit Windows', desc: 'Route discipline that keeps your supply chain moving.' },
+      { title: 'Transparent Rate Cards', desc: 'Clear weight and distance pricing with no surprise surcharges.' },
+      { title: 'Direct Coordinator Access', desc: 'Speak directly to our dispatch desk whenever you need an update.' }
+    ],
+    testimonials: [
+      { quote: 'Our daily deliveries arrive safely and on time. Their dispatch desk is super responsive.', author: 'Shafiqul Alam', role: 'Supply Lead, FreshMart' },
+      { quote: 'Fast COD settlement and polite riders — made our online store operations effortless.', author: 'Farhana Kabir', role: 'Founder, CraftBox' },
+      { quote: 'Dependable heavy freight partner for urgent factory shipments.', author: 'Jahangir Hossain', role: 'Plant Manager' }
+    ],
+    faqs: [
+      { q: 'How do I book a pickup or shipment?', a: 'Call our dispatch phone number or submit pickup and drop-off details in the form below.' },
+      { q: 'Do you support corporate monthly accounts?', a: 'Yes, we offer consolidated monthly invoicing for regular business shippers.' },
+      { q: 'How are fragile or high-value items handled?', a: 'Fragile cargo receives priority cushioning, sealed handling, and verified sign-off.' },
+      { q: 'Can we drop off packages at your hub?', a: 'Yes, walk-in drop-offs are accepted at our listed office address during working hours.' }
+    ]
+  },
+  hospitality: {
+    badge: 'Authentic Hospitality & Event Catering',
+    defaultTagline: 'Serving fresh culinary experiences, attentive guest service, and memorable corporate & family events.',
+    servicesTitle: 'Dining & Catering Services',
+    services: [
+      { title: 'Signature Dine-In & Takeaway', desc: 'Freshly prepared dishes crafted daily using quality local and imported ingredients.' },
+      { title: 'Corporate Lunch & Event Catering', desc: 'Punctual buffet and boxed meal service for meetings, seminars, and office celebrations.' },
+      { title: 'Private Family & Wedding Banquets', desc: 'Customized multi-course menus with full service staff and presentation.' },
+      { title: 'Direct Phone & Bulk Pre-Orders', desc: 'Easy advance reservations and group platter ordering by phone.' },
+      { title: 'Strict Kitchen Hygiene Standards', desc: 'Clean food prep zones, temperature control, and daily fresh sourcing.' },
+      { title: 'Custom Dietary & Menu Planning', desc: 'Flexible menu selections tailored to guest preferences and budgets.' }
+    ],
+    projectsTitle: 'Recent Events & Highlights',
+    projects: [
+      { tag: 'Corporate', title: 'Annual Summit 400-Guest Buffet', meta: 'Full Service Catering', desc: 'Delivered hot, well-presented multi-course dining with zero wait lines.' },
+      { tag: 'Banquet', title: 'Family Celebration Grand Platter', meta: 'Custom Menu', desc: 'Prepared traditional specialty dishes with dedicated table service.' },
+      { tag: 'Daily Meal', title: 'Executive Office Lunch Subscription', meta: '5 Days/Week Delivery', desc: 'Nutritious rotating menus delivered fresh before noon.' },
+      { tag: 'Hospitality', title: 'Private Dining Lounge Experience', meta: 'Warm Ambience', desc: 'Hosted VIP guest dinners with attentive personalized hospitality.' }
+    ],
+    pillars: [
+      { title: 'Fresh Daily Ingredients', desc: 'Carefully sourced produce, spices, and meats prepared fresh.' },
+      { title: 'Spotless Hygiene', desc: 'Food-safe kitchen practices maintained at every station.' },
+      { title: 'On-Time Event Setup', desc: 'Catering arrives early and ready before guests take their seats.' },
+      { title: 'Warm Guest Care', desc: 'Courteous staff focused on making every visit memorable.' }
+    ],
+    testimonials: [
+      { quote: 'The food quality and presentation at our corporate seminar impressed every guest.', author: 'Rezaul Karim', role: 'Admin Head' },
+      { quote: 'Warm hospitality, generous portions, and consistent taste every time we visit.', author: 'Nusrat Chowdhury', role: 'Guest' },
+      { quote: 'On-time catering delivery for 150 people without a single hiccup.', author: 'Tarek Aziz', role: 'Event Coordinator' }
+    ],
+    faqs: [
+      { q: 'How far in advance should we book catering?', a: 'We recommend booking 48 hours ahead for small events and 1 week ahead for large banquets.' },
+      { q: 'Do you accept table reservations by phone?', a: 'Yes, call our phone number directly to reserve tables or group seating.' },
+      { q: 'Can menus be customized for corporate budgets?', a: 'Yes, we offer flexible per-head packages for offices and institutions.' },
+      { q: 'Where are you located?', a: 'Visit us at our listed address during open hours for dine-in or takeaway.' }
+    ]
+  },
+  legal: {
+    badge: 'Trusted Legal, Tax & Compliance Advisory',
+    defaultTagline: 'Providing clear legal counsel, EIN/TIN tax filing, corporate registration, and regulatory representation.',
+    servicesTitle: 'Legal, Tax & Advisory Services',
+    services: [
+      { title: 'Company Formation & Licensing', desc: 'Complete assistance with business registration, trade licenses, and corporate bylaws.' },
+      { title: 'Tax, VAT & EIN / TIN Compliance', desc: 'Accurate return preparation, tax advisory, and audit-ready financial documentation.' },
+      { title: 'Contract Drafting & Review', desc: 'Clear commercial agreements, vendor contracts, NDAs, and partnership deeds.' },
+      { title: 'Regulatory & Compliance Audits', desc: 'Proactive compliance reviews to keep your business protected from penalties.' },
+      { title: 'Intellectual Property & Trademarks', desc: 'Brand name registration, trademark filings, and infringement advisory.' },
+      { title: 'Dispute Resolution & Representation', desc: 'Practical mediation and formal legal support tailored to protect your interests.' }
+    ],
+    projectsTitle: 'Representative Advisory Matters',
+    projects: [
+      { tag: 'Corporate', title: 'Multi-Entity Incorporation & Tax Setup', meta: 'Full Compliance Launch', desc: 'Completed registration, tax IDs, and shareholder agreements on schedule.' },
+      { tag: 'Tax Advisory', title: 'Annual Corporate VAT & Audit Closure', meta: 'Zero Penalty Outcome', desc: 'Reconciled multi-quarter filings and represented client reviews smoothly.' },
+      { tag: 'Contracts', title: 'Enterprise Vendor Agreement Suite', meta: 'Standardized SLAs', desc: 'Drafted balanced commercial contracts protecting IP and payment terms.' },
+      { tag: 'Licensing', title: 'Trade & Import Permit Renewal', meta: 'Fast Turnaround', desc: 'Handled full documentation and regulatory follow-up for timely renewal.' }
+    ],
+    pillars: [
+      { title: 'Strict Confidentiality', desc: 'All client files, tax records, and business plans are safeguarded.' },
+      { title: 'Clear Plain-Language Advice', desc: 'Practical guidance without confusing legal jargon.' },
+      { title: 'Deadline Discipline', desc: 'Proactive reminders so tax and renewal dates are never missed.' },
+      { title: 'Transparent Retainers', desc: 'Upfront fee scopes agreed upon before any work begins.' }
+    ],
+    testimonials: [
+      { quote: 'They handled our company registration and tax filings seamlessly from start to finish.', author: 'Anisur Rahman', role: 'Founder, CoreBuild' },
+      { quote: 'Sharp contract reviews that saved us from costly commercial risks.', author: 'Samira Haque', role: 'Director, Vista Exports' },
+      { quote: 'Always reachable by phone and clear about every regulatory requirement.', author: 'Mizanur Chowdhury', role: 'Managing Partner' }
+    ],
+    faqs: [
+      { q: 'Do you help new businesses with registration and tax IDs?', a: 'Yes, we manage company setup, trade licenses, TIN/VAT, and EIN documentation.' },
+      { q: 'How do we book a confidential consultation?', a: 'Call our office phone or submit a brief note in the inquiry form below.' },
+      { q: 'Do you offer monthly tax and compliance retainers?', a: 'Yes, ongoing compliance packages are available for SMEs and corporate groups.' },
+      { q: 'Are consultations available in person?', a: 'Yes, we welcome scheduled office appointments at our listed address.' }
+    ]
+  },
+  manufacturing: {
+    badge: 'Precision Manufacturing & Industrial Output',
+    defaultTagline: 'Delivering high-volume production, strict quality inspection, and reliable export-grade manufacturing.',
+    servicesTitle: 'Manufacturing & Production Capabilities',
+    services: [
+      { title: 'OEM & Custom Production Lines', desc: 'Scalable manufacturing tailored to exact buyer blueprints and material specs.' },
+      { title: 'Quality Assurance & Lab Testing', desc: 'Multi-stage inline and final inspection ensuring zero-defect shipments.' },
+      { title: 'Garments, Packaging & Industrial Goods', desc: 'Flexible production capacity for domestic brands and international buyers.' },
+      { title: 'Raw Material Sourcing', desc: 'Certified suppliers vetted for consistency, durability, and compliance.' },
+      { title: 'Compliance & Factory Safety', desc: 'Ethical, well-ventilated production floors meeting buyer audit standards.' },
+      { title: 'Export & Container Dispatch', desc: 'Accurate packing lists, palletization, and on-schedule port handover.' }
+    ],
+    projectsTitle: 'Production Milestones',
+    projects: [
+      { tag: 'Export Order', title: '50,000-Unit Branded Apparel Run', meta: 'AQL 1.5 Passed', desc: 'Completed cutting, stitching, finishing, and export packing ahead of ETD.' },
+      { tag: 'Industrial', title: 'Custom Corrugated & Retail Packaging', meta: 'High-Strength Grade', desc: 'Supplied automated FMCG packaging lines with consistent print accuracy.' },
+      { tag: 'OEM', title: 'Private-Label Hardware Assembly', meta: 'ISO-Aligned QC', desc: 'Produced precision-tested components with serialized batch tracking.' },
+      { tag: 'Sustainability', title: 'Energy & Waste Reduction Upgrade', meta: '20% Efficiency Gain', desc: 'Modernized machinery and floor workflow for cleaner production.' }
+    ],
+    pillars: [
+      { title: 'Consistent Batch Quality', desc: 'Documented QC checkpoints at raw, inline, and finished stages.' },
+      { title: 'Scalable Capacity', desc: 'Capable of handling both trial runs and high-volume recurring orders.' },
+      { title: 'Lead-Time Reliability', desc: 'Disciplined production planning to meet strict buyer deadlines.' },
+      { title: 'Compliant Workplace', desc: 'Safe, inspected facilities aligned with labor and safety codes.' }
+    ],
+    testimonials: [
+      { quote: 'Consistent quality batch after batch and transparent communication from sample to shipment.', author: 'David Lin', role: 'Sourcing Director' },
+      { quote: 'Very clean factory floor and reliable delivery even during peak season.', author: 'Kazi Noman', role: 'Brand Buyer' },
+      { quote: 'Their QA team catches details early so our shipments clear inspection smoothly.', author: 'Ruhul Amin', role: 'Export Manager' }
+    ],
+    faqs: [
+      { q: 'Do you accept custom samples and OEM specifications?', a: 'Yes, send your spec sheet or call our production desk to arrange prototyping.' },
+      { q: 'What is your minimum order quantity?', a: 'MOQ varies by product line — contact us by phone or form for a quick quote.' },
+      { q: 'Can buyers arrange factory visits and audits?', a: 'Yes, scheduled buyer visits and compliance inspections are always welcome.' },
+      { q: 'Do you support export packaging and logistics?', a: 'Yes, we handle custom export cartons, labeling, and port dispatch coordination.' }
+    ]
+  },
+  marketing: {
+    badge: 'Performance Marketing, Media & Growth',
+    defaultTagline: 'Scaling brands through Meta & Google ads, verified web assets, creative production, and conversion funnels.',
+    servicesTitle: 'Growth & Digital Marketing Services',
+    services: [
+      { title: 'Meta & Google Paid Acquisition', desc: 'Data-driven ad campaigns engineered for lower CPA and measurable ROAS.' },
+      { title: 'Domain Verification & Pixel Tracking', desc: 'Clean Business Manager setup, Conversions API, and verified web domains.' },
+      { title: 'Brand Creative & Ad Design', desc: 'Scroll-stopping video reels, static creatives, and high-converting copywriting.' },
+      { title: 'Landing Page & Funnel Optimization', desc: 'Fast-loading pages built to turn ad clicks into qualified phone calls and leads.' },
+      { title: 'SEO & Local Search Growth', desc: 'On-page metadata, Google Business visibility, and organic traffic strategy.' },
+      { title: 'Weekly Analytics & ROI Reporting', desc: 'Clear dashboards tracking leads, spend, and customer acquisition cost.' }
+    ],
+    projectsTitle: 'Featured Growth Campaigns',
+    projects: [
+      { tag: 'Paid Social', title: 'E-Commerce 4.2x ROAS Scale-Up', meta: 'Meta Ads + Funnel', desc: 'Restructured campaign creatives and verified domain tracking to double monthly orders.' },
+      { tag: 'Lead Gen', title: 'B2B Service Lead Pipeline', meta: '3x Qualified Calls', desc: 'Launched targeted search + landing funnels generating daily inbound inquiries.' },
+      { tag: 'Tracking', title: 'Full Business Manager & Domain Setup', meta: 'Verified & Compliant', desc: 'Configured domain meta tags, pixels, and server-side event accuracy.' },
+      { tag: 'SEO', title: 'Regional Brand Search Dominance', meta: '+180% Organic Traffic', desc: 'Optimized site architecture, schema markup, and local directory presence.' }
+    ],
+    pillars: [
+      { title: 'ROI-First Strategy', desc: 'Every campaign is measured by real leads, calls, and revenue — not vanity clicks.' },
+      { title: 'Verified Ad Infrastructure', desc: 'Proper domain verification and clean tracking before scaling ad spend.' },
+      { title: 'Rapid Creative Testing', desc: 'Fresh weekly ad angles to beat ad fatigue and sustain performance.' },
+      { title: 'Full Account Transparency', desc: 'You own your ad accounts, domains, and data at all times.' }
+    ],
+    testimonials: [
+      { quote: 'They fixed our domain verification, rebuilt our landing page, and cut our lead cost in half.', author: 'Nayeem Hasan', role: 'Founder, ShopWave' },
+      { quote: 'Clear weekly reports and creatives that actually convert into phone inquiries.', author: 'Tania Sultana', role: 'Marketing Lead' },
+      { quote: 'Fast execution and deep knowledge of Meta & Google tracking setups.', author: 'Arman Chowdhury', role: 'Director, PrimeGear' }
+    ],
+    faqs: [
+      { q: 'Do you help verify domains for Facebook Business Manager?', a: 'Yes, we set up verified landing pages with proper HTML <head> meta tags and tracking.' },
+      { q: 'How soon can campaigns go live?', a: 'Most ad accounts and landing funnels launch within 3 to 5 business days.' },
+      { q: 'Do clients keep ownership of ad accounts and pages?', a: 'Yes, 100% ownership always stays in your business manager.' },
+      { q: 'How do we discuss a campaign budget?', a: 'Call our team directly or send your goals via the contact form below.' }
+    ]
   }
 };
 
@@ -526,6 +748,24 @@ function resolveIndustryPreset(input) {
   if (/mart|shop|store|trade|enterprise|supply|traders/.test(lower)) {
     return INDUSTRY_PRESETS.commerce;
   }
+  if (/school|academy|institute|college|edu|training|coaching|tutor/.test(lower)) {
+    return INDUSTRY_PRESETS.education;
+  }
+  if (/logistic|cargo|courier|transport|express|freight|delivery|shipping/.test(lower)) {
+    return INDUSTRY_PRESETS.logistics;
+  }
+  if (/food|cafe|restaurant|hotel|catering|kitchen|bakery|resort/.test(lower)) {
+    return INDUSTRY_PRESETS.hospitality;
+  }
+  if (/law|legal|tax|account|audit|advocate|counsel|advisory/.test(lower)) {
+    return INDUSTRY_PRESETS.legal;
+  }
+  if (/manufactur|factory|textile|garment|apparel|mill|industry|industries/.test(lower)) {
+    return INDUSTRY_PRESETS.manufacturing;
+  }
+  if (/market|ads|studio|creative|brand|ecom|growth/.test(lower)) {
+    return INDUSTRY_PRESETS.marketing;
+  }
   return INDUSTRY_PRESETS.corporate;
 }
 
@@ -536,10 +776,32 @@ function resolveVariant(variantKey) {
   return 'executive';
 }
 
-function renderHeroSection({ variant, companyName, address, phone, officeHours, tagline, badge, telHref }) {
+function renderHeroSection({
+  variant,
+  companyName,
+  address,
+  phone,
+  officeHours,
+  einTaxId,
+  regNumber,
+  tagline,
+  badge,
+  telHref
+}) {
   const callBtn = telHref
     ? `<a class="btn-hero-primary" href="tel:${escapeHtml(telHref)}">Call ${escapeHtml(phone)}</a>`
     : `<a class="btn-hero-primary" href="#contact">Contact Us</a>`;
+
+  const optionalHeroFacts = [
+    einTaxId
+      ? `<div class="hero-meta-item"><div class="hero-meta-label">EIN / Tax ID</div><div class="hero-meta-val">${escapeHtml(einTaxId)}</div></div>`
+      : '',
+    regNumber
+      ? `<div class="hero-meta-item"><div class="hero-meta-label">License / Reg. No.</div><div class="hero-meta-val">${escapeHtml(regNumber)}</div></div>`
+      : ''
+  ]
+    .filter(Boolean)
+    .join('\n        ');
 
   if (variant === 'editorial') {
     return `
@@ -556,7 +818,9 @@ function renderHeroSection({ variant, companyName, address, phone, officeHours, 
       <div class="editorial-strip">
         <div><span>Office</span><strong>${escapeHtml(address)}</strong></div>
         <div><span>Direct Line</span><strong>${escapeHtml(phone)}</strong></div>
-        <div><span>Hours</span><strong>${escapeHtml(officeHours)}</strong></div>
+        <div><span>Hours</span><strong>${escapeHtml(officeHours)}</strong></div>${
+          einTaxId ? `<div><span>EIN / Tax ID</span><strong>${escapeHtml(einTaxId)}</strong></div>` : ''
+        }
       </div>
     </div>
   </header>`;
@@ -595,6 +859,7 @@ function renderHeroSection({ variant, companyName, address, phone, officeHours, 
           <div class="hero-meta-label">Business Hours</div>
           <div class="hero-meta-val">${escapeHtml(officeHours)}</div>
         </div>
+        ${optionalHeroFacts}
       </aside>
     </div>
   </header>`;
@@ -635,6 +900,7 @@ function renderHeroSection({ variant, companyName, address, phone, officeHours, 
           <div class="hero-meta-label">Working Hours</div>
           <div class="hero-meta-val">${escapeHtml(officeHours)}</div>
         </div>
+        ${optionalHeroFacts}
       </aside>
     </div>
   </header>`;
@@ -662,6 +928,8 @@ function generateCompanySiteHtml(input = {}) {
   const variant = resolveVariant(input.variant);
   const tagline = String(input.tagline || preset.defaultTagline).trim();
   const email = String(input.email || '').trim();
+  const einTaxId = String(input.einTaxId || '').trim();
+  const regNumber = String(input.regNumber || '').trim();
   const officeHours = String(input.officeHours || 'Sat – Thu: 9:00 AM – 7:00 PM').trim();
   const theme = THEMES[input.theme] || THEMES.amber;
   const pageTitle = String(input.meta?.title || `${companyName} — Official Website`).trim();
@@ -680,7 +948,8 @@ function generateCompanySiteHtml(input = {}) {
       '@type': 'PostalAddress',
       streetAddress: address
     },
-    ...(email ? { email } : {})
+    ...(email ? { email } : {}),
+    ...(einTaxId ? { taxID: einTaxId } : {})
   }).replace(/</g, '\\u003c');
 
   const headInner = [
@@ -756,6 +1025,8 @@ function generateCompanySiteHtml(input = {}) {
     address,
     phone,
     officeHours,
+    einTaxId,
+    regNumber,
     tagline,
     badge: preset.badge,
     telHref
@@ -1584,7 +1855,23 @@ ${headInner}
           <div class="contact-row">
             <small>Office Hours</small>
             <strong>${escapeHtml(officeHours)}</strong>
-          </div>
+          </div>${
+            einTaxId
+              ? `
+          <div class="contact-row">
+            <small>EIN / Tax ID</small>
+            <strong>${escapeHtml(einTaxId)}</strong>
+          </div>`
+              : ''
+          }${
+            regNumber
+              ? `
+          <div class="contact-row">
+            <small>Business License / Reg. No.</small>
+            <strong>${escapeHtml(regNumber)}</strong>
+          </div>`
+              : ''
+          }
         </div>
 
         <form class="form-panel" name="contact" method="POST" data-netlify="true" onsubmit="event.preventDefault(); document.getElementById('inquiryAck').style.display='block'; this.reset();">
@@ -1633,6 +1920,8 @@ ${headInner}
             telHref ? `<a href="tel:${escapeHtml(telHref)}">${escapeHtml(phone)}</a>` : escapeHtml(phone)
           }</p>
           ${email ? `<p>Email: <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>` : ''}
+          ${einTaxId ? `<p>EIN / Tax ID: ${escapeHtml(einTaxId)}</p>` : ''}
+          ${regNumber ? `<p>Reg / License: ${escapeHtml(regNumber)}</p>` : ''}
         </div>
       </div>
       <div class="footer-bottom">
