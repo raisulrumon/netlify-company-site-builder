@@ -1,0 +1,14 @@
+{
+  "name": "netlify-company-site-builder",
+  "version": "1.0.0",
+  "description": "Create and deploy company websites to Netlify with custom HTML <head> meta tags and multi-domain support.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
