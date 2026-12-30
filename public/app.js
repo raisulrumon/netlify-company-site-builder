@@ -23,6 +23,8 @@ const els = {
   address: document.getElementById('address'),
   phone: document.getElementById('phone'),
   email: document.getElementById('email'),
+  einTaxId: document.getElementById('einTaxId'),
+  regNumber: document.getElementById('regNumber'),
   tagline: document.getElementById('tagline'),
   variant: document.getElementById('variant'),
   industry: document.getElementById('industry'),
@@ -383,6 +385,8 @@ function collectPayload() {
     address: els.address.value.trim(),
     phone: els.phone.value.trim(),
     email: els.email.value.trim(),
+    einTaxId: els.einTaxId.value.trim(),
+    regNumber: els.regNumber.value.trim(),
     tagline: els.tagline.value.trim(),
     variant: els.variant.value,
     industry: els.industry.value === 'auto' ? '' : els.industry.value,
@@ -543,6 +547,8 @@ function renderHistoryList() {
       els.address.value = item.address || '';
       els.phone.value = item.phone || '';
       els.email.value = item.email || '';
+      els.einTaxId.value = item.einTaxId || '';
+      els.regNumber.value = item.regNumber || '';
       els.tagline.value = item.tagline || '';
       if (item.variant) els.variant.value = item.variant;
       if (item.industry) els.industry.value = item.industry;
