@@ -737,10 +737,40 @@ function buildMetaTagLines(input = {}) {
     ? `${companyName} — ${tagline}. Contact: ${phone}${address ? `, ${address}` : ''}.`
     : `${companyName}${address ? ` located at ${address}` : ''}.${phone ? ` Call us at ${phone}.` : ''}`;
 
-  const lines = [
-    '<meta charset="UTF-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
-  ];
+  const lines = [];
+
+  // Place user-submitted verification & custom meta tags immediately right below <head>
+  const rawTags = parseRawHeadTags(input.rawHeadTags);
+  for (const tag of rawTags) {
+    lines.push(tag);
+  }
+
+  const fbCode = extractVerificationContent(meta.facebookVerification);
+  if (fbCode) {
+    lines.push(`<meta name="facebook-domain-verification" content="${escapeHtml(fbCode)}">`);
+  }
+
+  const googleCode = extractVerificationContent(meta.googleVerification);
+  if (googleCode) {
+    lines.push(`<meta name="google-site-verification" content="${escapeHtml(googleCode)}">`);
+  }
+
+  if (Array.isArray(input.customMetaTags)) {
+    for (const item of input.customMetaTags) {
+      if (!item) continue;
+      const attrType = ['name', 'property', 'http-equiv'].includes(item.attrType)
+        ? item.attrType
+        : 'name';
+      const key = String(item.key || '').trim();
+      const content = String(item.content ?? '').trim();
+      if (key) {
+        lines.push(`<meta ${attrType}="${escapeHtml(key)}" content="${escapeHtml(content)}">`);
+      }
+    }
+  }
+
+  lines.push('<meta charset="UTF-8">');
+  lines.push('<meta name="viewport" content="width=device-width, initial-scale=1.0">');
 
   const description = String(meta.description || defaultDesc).trim();
   if (description) {
@@ -757,16 +787,6 @@ function buildMetaTagLines(input = {}) {
 
   if (meta.robots && String(meta.robots).trim()) {
     lines.push(`<meta name="robots" content="${escapeHtml(String(meta.robots).trim())}">`);
-  }
-
-  const googleCode = extractVerificationContent(meta.googleVerification);
-  if (googleCode) {
-    lines.push(`<meta name="google-site-verification" content="${escapeHtml(googleCode)}">`);
-  }
-
-  const fbCode = extractVerificationContent(meta.facebookVerification);
-  if (fbCode) {
-    lines.push(`<meta name="facebook-domain-verification" content="${escapeHtml(fbCode)}">`);
   }
 
   const ogTitle = String(meta.ogTitle || meta.title || companyName).trim();
@@ -787,25 +807,6 @@ function buildMetaTagLines(input = {}) {
   }
   if (meta.canonicalUrl && String(meta.canonicalUrl).trim()) {
     lines.push(`<link rel="canonical" href="${escapeHtml(String(meta.canonicalUrl).trim())}">`);
-  }
-
-  if (Array.isArray(input.customMetaTags)) {
-    for (const item of input.customMetaTags) {
-      if (!item) continue;
-      const attrType = ['name', 'property', 'http-equiv'].includes(item.attrType)
-        ? item.attrType
-        : 'name';
-      const key = String(item.key || '').trim();
-      const content = String(item.content ?? '').trim();
-      if (key) {
-        lines.push(`<meta ${attrType}="${escapeHtml(key)}" content="${escapeHtml(content)}">`);
-      }
-    }
-  }
-
-  const rawTags = parseRawHeadTags(input.rawHeadTags);
-  for (const tag of rawTags) {
-    lines.push(tag);
   }
 
   return lines;
