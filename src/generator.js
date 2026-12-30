@@ -1,5 +1,92 @@
 const crypto = require('node:crypto');
 
+const COUNTRIES = {
+  BD: {
+    code: 'BD',
+    name: 'Bangladesh',
+    locale: 'en_BD',
+    taxLabel: 'TIN / BIN / Tax ID',
+    defaultHours: 'Sat – Thu: 9:00 AM – 7:00 PM'
+  },
+  US: {
+    code: 'US',
+    name: 'United States',
+    locale: 'en_US',
+    taxLabel: 'EIN / Tax ID',
+    defaultHours: 'Mon – Fri: 9:00 AM – 5:00 PM'
+  },
+  GB: {
+    code: 'GB',
+    name: 'United Kingdom',
+    locale: 'en_GB',
+    taxLabel: 'VAT / Company UTR',
+    defaultHours: 'Mon – Fri: 9:00 AM – 5:30 PM'
+  },
+  CA: {
+    code: 'CA',
+    name: 'Canada',
+    locale: 'en_CA',
+    taxLabel: 'BN / GST Number',
+    defaultHours: 'Mon – Fri: 9:00 AM – 5:00 PM'
+  },
+  AU: {
+    code: 'AU',
+    name: 'Australia',
+    locale: 'en_AU',
+    taxLabel: 'ABN / ACN',
+    defaultHours: 'Mon – Fri: 9:00 AM – 5:00 PM'
+  },
+  AE: {
+    code: 'AE',
+    name: 'United Arab Emirates',
+    locale: 'en_AE',
+    taxLabel: 'TRN / Tax ID',
+    defaultHours: 'Sun – Thu: 9:00 AM – 6:00 PM'
+  },
+  SA: {
+    code: 'SA',
+    name: 'Saudi Arabia',
+    locale: 'en_SA',
+    taxLabel: 'CR / VAT Number',
+    defaultHours: 'Sun – Thu: 9:00 AM – 6:00 PM'
+  },
+  IN: {
+    code: 'IN',
+    name: 'India',
+    locale: 'en_IN',
+    taxLabel: 'GSTIN / PAN',
+    defaultHours: 'Mon – Sat: 9:30 AM – 6:30 PM'
+  },
+  SG: {
+    code: 'SG',
+    name: 'Singapore',
+    locale: 'en_SG',
+    taxLabel: 'UEN / GST Reg.',
+    defaultHours: 'Mon – Fri: 9:00 AM – 6:00 PM'
+  },
+  MY: {
+    code: 'MY',
+    name: 'Malaysia',
+    locale: 'en_MY',
+    taxLabel: 'SSM / SST No.',
+    defaultHours: 'Mon – Fri: 9:00 AM – 6:00 PM'
+  },
+  DE: {
+    code: 'DE',
+    name: 'Germany',
+    locale: 'de_DE',
+    taxLabel: 'USt-IdNr / Tax ID',
+    defaultHours: 'Mon – Fri: 9:00 AM – 6:00 PM'
+  },
+  GLOBAL: {
+    code: 'GLOBAL',
+    name: 'International / Global',
+    locale: 'en_US',
+    taxLabel: 'EIN / Tax ID',
+    defaultHours: 'Mon – Fri: 9:00 AM – 6:00 PM'
+  }
+};
+
 const THEMES = {
   amber: {
     name: 'Warm Gold Executive',
@@ -684,10 +771,16 @@ function buildMetaTagLines(input = {}) {
 
   const ogTitle = String(meta.ogTitle || meta.title || companyName).trim();
   const ogDescription = String(meta.ogDescription || description).trim();
+  const countryInfo = resolveCountry(input.country);
   lines.push(`<meta property="og:type" content="website">`);
+  lines.push(`<meta property="og:locale" content="${escapeHtml(countryInfo.locale)}">`);
   lines.push(`<meta property="og:title" content="${escapeHtml(ogTitle)}">`);
   if (ogDescription) {
     lines.push(`<meta property="og:description" content="${escapeHtml(ogDescription)}">`);
+  }
+  if (countryInfo.code !== 'GLOBAL') {
+    lines.push(`<meta name="geo.region" content="${escapeHtml(countryInfo.code)}">`);
+    lines.push(`<meta name="geo.placename" content="${escapeHtml(countryInfo.name)}">`);
   }
   if (meta.ogImage && String(meta.ogImage).trim()) {
     lines.push(`<meta property="og:image" content="${escapeHtml(String(meta.ogImage).trim())}">`);
@@ -776,11 +869,17 @@ function resolveVariant(variantKey) {
   return 'executive';
 }
 
+function resolveCountry(countryKey) {
+  const code = String(countryKey || 'BD').trim().toUpperCase();
+  return COUNTRIES[code] || COUNTRIES.BD;
+}
+
 function renderHeroSection({
   variant,
   companyName,
   address,
   phone,
+  countryInfo,
   officeHours,
   einTaxId,
   regNumber,
@@ -792,9 +891,15 @@ function renderHeroSection({
     ? `<a class="btn-hero-primary" href="tel:${escapeHtml(telHref)}">Call ${escapeHtml(phone)}</a>`
     : `<a class="btn-hero-primary" href="#contact">Contact Us</a>`;
 
+  const taxLabel = countryInfo?.taxLabel || 'EIN / Tax ID';
+  const countryDisplay = countryInfo?.name || '';
+
   const optionalHeroFacts = [
+    countryDisplay
+      ? `<div class="hero-meta-item"><div class="hero-meta-label">Country / Region</div><div class="hero-meta-val">${escapeHtml(countryDisplay)}</div></div>`
+      : '',
     einTaxId
-      ? `<div class="hero-meta-item"><div class="hero-meta-label">EIN / Tax ID</div><div class="hero-meta-val">${escapeHtml(einTaxId)}</div></div>`
+      ? `<div class="hero-meta-item"><div class="hero-meta-label">${escapeHtml(taxLabel)}</div><div class="hero-meta-val">${escapeHtml(einTaxId)}</div></div>`
       : '',
     regNumber
       ? `<div class="hero-meta-item"><div class="hero-meta-label">License / Reg. No.</div><div class="hero-meta-val">${escapeHtml(regNumber)}</div></div>`
@@ -926,11 +1031,12 @@ function generateCompanySiteHtml(input = {}) {
 
   const preset = resolveIndustryPreset(input);
   const variant = resolveVariant(input.variant);
+  const countryInfo = resolveCountry(input.country);
   const tagline = String(input.tagline || preset.defaultTagline).trim();
   const email = String(input.email || '').trim();
   const einTaxId = String(input.einTaxId || '').trim();
   const regNumber = String(input.regNumber || '').trim();
-  const officeHours = String(input.officeHours || 'Sat – Thu: 9:00 AM – 7:00 PM').trim();
+  const officeHours = String(input.officeHours || countryInfo.defaultHours).trim();
   const theme = THEMES[input.theme] || THEMES.amber;
   const pageTitle = String(input.meta?.title || `${companyName} — Official Website`).trim();
   const metaLines = buildMetaTagLines({ ...input, tagline });
@@ -946,7 +1052,8 @@ function generateCompanySiteHtml(input = {}) {
     telephone: phone,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: address
+      streetAddress: address,
+      ...(countryInfo.code !== 'GLOBAL' ? { addressCountry: countryInfo.code } : {})
     },
     ...(email ? { email } : {}),
     ...(einTaxId ? { taxID: einTaxId } : {})
@@ -1024,6 +1131,7 @@ function generateCompanySiteHtml(input = {}) {
     companyName,
     address,
     phone,
+    countryInfo,
     officeHours,
     einTaxId,
     regNumber,
@@ -1853,13 +1961,17 @@ ${headInner}
               : ''
           }
           <div class="contact-row">
+            <small>Country / Region</small>
+            <strong>${escapeHtml(countryInfo.name)}</strong>
+          </div>
+          <div class="contact-row">
             <small>Office Hours</small>
             <strong>${escapeHtml(officeHours)}</strong>
           </div>${
             einTaxId
               ? `
           <div class="contact-row">
-            <small>EIN / Tax ID</small>
+            <small>${escapeHtml(countryInfo.taxLabel)}</small>
             <strong>${escapeHtml(einTaxId)}</strong>
           </div>`
               : ''
@@ -1915,12 +2027,12 @@ ${headInner}
         </div>
         <div>
           <h4>Contact Office</h4>
-          <p>${escapeHtml(address)}</p>
+          <p>${escapeHtml(address)} (${escapeHtml(countryInfo.name)})</p>
           <p>Phone: ${
             telHref ? `<a href="tel:${escapeHtml(telHref)}">${escapeHtml(phone)}</a>` : escapeHtml(phone)
           }</p>
           ${email ? `<p>Email: <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>` : ''}
-          ${einTaxId ? `<p>EIN / Tax ID: ${escapeHtml(einTaxId)}</p>` : ''}
+          ${einTaxId ? `<p>${escapeHtml(countryInfo.taxLabel)}: ${escapeHtml(einTaxId)}</p>` : ''}
           ${regNumber ? `<p>Reg / License: ${escapeHtml(regNumber)}</p>` : ''}
         </div>
       </div>
@@ -1945,6 +2057,7 @@ ${headInner}
 }
 
 module.exports = {
+  COUNTRIES,
   THEMES,
   VARIANTS,
   INDUSTRY_PRESETS,
