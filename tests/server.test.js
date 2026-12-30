@@ -4,12 +4,17 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createAppServer } = require('../server');
+const { writePlatformData, readPlatformData } = require('../src/platform-store');
 
-async function startTestServer(fetchImpl) {
+async function startTestServer(fetchImpl, { requireSubscriptionToDeploy = false } = {}) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'netlify-builder-test-'));
   const settingsPath = path.join(tmpDir, 'settings.json');
   const historyPath = path.join(tmpDir, 'history.json');
-  const server = createAppServer({ fetchImpl, settingsPath, historyPath });
+  const platformPath = path.join(tmpDir, 'platform.json');
+  const pData = readPlatformData(platformPath);
+  pData.platformSettings.requireSubscriptionToDeploy = requireSubscriptionToDeploy;
+  writePlatformData(pData, platformPath);
+  const server = createAppServer({ fetchImpl, settingsPath, historyPath, platformPath });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const addr = server.address();
   return {
