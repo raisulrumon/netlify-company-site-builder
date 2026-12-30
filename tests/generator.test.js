@@ -88,7 +88,7 @@ test('extractVerificationContent extracts content from pasted meta tag and gener
 
   assert.match(
     result.headSection,
-    /<meta name="facebook-domain-verification" content="3n5eiy1440z60eqo1xmlb5tt23idix">/
+    /<head>\n  <meta name="facebook-domain-verification" content="3n5eiy1440z60eqo1xmlb5tt23idix">/
   );
   assert.match(result.html, /Comprehensive Engineering &amp; Safety Services/);
   assert.match(result.html, /Featured Engineering &amp; Safety Projects/);
