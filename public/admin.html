@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Netlify Site Builder SaaS</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <!-- Admin Auth Gate -->
+  <div id="authGate" class="auth-gate hidden">
+    <div class="auth-card">
+      <div class="auth-logo">&#9670;</div>
+      <h1 id="authGateTitle">Admin Panel</h1>
+      <p id="authGateSubtitle">Sign in to manage users, subscription packages, license keys, and settings.</p>
+
+      <form id="adminAuthForm">
+        <div class="field">
+          <label for="adminEmail">Admin Email</label>
+          <input id="adminEmail" type="email" required placeholder="admin@yourdomain.com">
+        </div>
+        <div class="field">
+          <label for="adminPassword">Password (min 6 chars)</label>
+          <input id="adminPassword" type="password" required minlength="6" placeholder="Enter password">
+        </div>
+        <button id="adminAuthBtn" type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+      <div id="authStatus" class="banner hidden"></div>
+      <a href="/" class="back-link">&larr; Back to Site Builder</a>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Shell -->
+  <div id="adminApp" class="admin-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-badge">&#9670;</span>
+        <div>
+          <strong>Admin Console</strong>
+          <small id="adminEmailBadge">admin</small>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Admin Navigation">
+        <button class="nav-item active" data-section="overview" type="button">Overview &amp; Stats</button>
+        <button class="nav-item" data-section="users" type="button">Users &amp; Plans</button>
+        <button class="nav-item" data-section="packages" type="button">Subscription Packages</button>
+        <button class="nav-item" data-section="keys" type="button">License Keys Generator</button>
+        <button class="nav-item" data-section="sites" type="button">All Hosted Sites</button>
+        <button class="nav-item" data-section="settings" type="button">Platform Settings</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a href="/" class="btn btn-ghost btn-full">Open Builder Site &nearr;</a>
+        <button id="adminLogoutBtn" type="button" class="btn btn-danger btn-full">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="main-header">
+        <div>
+          <h2 id="sectionHeading">Overview &amp; Platform Metrics</h2>
+          <p id="sectionSubheading">Control subscriptions, Gmail sign-in, license keys, and WhatsApp/Telegram sales.</p>
+        </div>
+        <button id="refreshAdminBtn" type="button" class="btn btn-secondary">Refresh Data</button>
+      </header>
+
+      <div id="globalBanner" class="banner hidden"></div>
+
+      <!-- 1. Overview -->
+      <section id="sec-overview" class="admin-section active">
+        <div class="stats-grid">
+          <div class="stat-card"><span>Total Users</span><strong id="statUsers">0</strong></div>
+          <div class="stat-card"><span>Active Subscriptions</span><strong id="statSubs">0</strong></div>
+          <div class="stat-card"><span>Unused Keys</span><strong id="statUnusedKeys">0</strong></div>
+          <div class="stat-card"><span>Redeemed Keys</span><strong id="statRedeemedKeys">0</strong></div>
+          <div class="stat-card"><span>Total Sites Deployed</span><strong id="statDeploys">0</strong></div>
+          <div class="stat-card"><span>Gmail Sign-In</span><strong id="statGmail">ON</strong></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Quick Controls</h3>
+          <div class="quick-toggles">
+            <label class="toggle-box">
+              <input id="quickGmailToggle" type="checkbox">
+              <span>Allow Gmail Sign-In on Website</span>
+            </label>
+            <label class="toggle-box">
+              <input id="quickSubToggle" type="checkbox">
+              <span>Require Active Subscription to Deploy</span>
+            </label>
+            <label class="toggle-box">
+              <input id="quickSharedTokenToggle" type="checkbox">
+              <span>Allow Subscribers to Use Platform Netlify Token</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Recent Hosted Sites</h3>
+          <div id="recentDeploysList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 2. Users -->
+      <section id="sec-users" class="admin-section">
+        <div class="panel-card">
+          <div class="card-top">
+            <h3>Registered Users</h3>
+            <input id="userSearchInput" type="search" class="search-input" placeholder="Search name, Gmail, plan...">
+          </div>
+          <div id="usersTableWrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 3. Packages -->
+      <section id="sec-packages" class="admin-section">
+        <div class="split-2">
+          <div class="panel-card">
+            <h3 id="pkgFormTitle">Create / Edit Package</h3>
+            <form id="packageForm">
+              <input id="pkgId" type="hidden">
+              <div class="field">
+                <label for="pkgName">Package Name *</label>
+                <input id="pkgName" type="text" required placeholder="e.g. Pro Business">
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="pkgPrice">Price Display *</label>
+                  <input id="pkgPrice" type="text" required placeholder="e.g. $19 / Month (৳1,990)">
+                </div>
+                <div class="field">
+                  <label for="pkgBadge">Badge (Optional)</label>
+                  <input id="pkgBadge" type="text" placeholder="e.g. Best Value">
+                </div>
+                <div class="field">
+                  <label for="pkgDays">Duration (Days) *</label>
+                  <input id="pkgDays" type="number" min="1" value="30" required>
+                </div>
+                <div class="field">
+                  <label for="pkgMaxSites">Max Sites Allowed *</label>
+                  <input id="pkgMaxSites" type="number" min="1" value="10" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="pkgFeatures">Features (One per line)</label>
+                <textarea id="pkgFeatures" rows="4" placeholder="Up to 10 Netlify Websites&#10;All Themes & Categories&#10;Custom Domain Support"></textarea>
+              </div>
+              <label class="toggle-box" style="margin-bottom: 1rem;">
+                <input id="pkgActive" type="checkbox" checked>
+                <span>Package Visible to Users</span>
+              </label>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">Save Package</button>
+                <button id="resetPkgBtn" type="button" class="btn btn-ghost">Reset</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <h3>Active &amp; Saved Packages</h3>
+            <div id="packagesListWrap" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. License Keys -->
+      <section id="sec-keys" class="admin-section">
+        <div class="split-2">
+          <div class="panel-card">
+            <h3>Generate License Keys</h3>
+            <form id="keyGenForm">
+              <div class="field">
+                <label for="keyPackageSelect">Select Package *</label>
+                <select id="keyPackageSelect" required></select>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="keyCount">How Many Keys (1–50)</label>
+                  <input id="keyCount" type="number" min="1" max="50" value="5">
+                </div>
+                <div class="field">
+                  <label for="keyPrefix">Key Prefix</label>
+                  <input id="keyPrefix" type="text" value="NSB" maxlength="6">
+                </div>
+                <div class="field">
+                  <label for="keyDaysOverride">Duration Override (Days)</label>
+                  <input id="keyDaysOverride" type="number" min="1" placeholder="Default from package">
+                </div>
+                <div class="field">
+                  <label for="keySitesOverride">Site Limit Override</label>
+                  <input id="keySitesOverride" type="number" min="1" placeholder="Default from package">
+                </div>
+              </div>
+              <div class="field">
+                <label for="keyNote">Customer / Order Note (Optional)</label>
+                <input id="keyNote" type="text" placeholder="e.g. WhatsApp order from Rahim">
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Generate License Key(s)</button>
+            </form>
+
+            <div id="newKeysBox" class="new-keys-box hidden">
+              <div class="card-top">
+                <strong>Generated Keys:</strong>
+                <button id="copyNewKeysBtn" type="button" class="btn btn-sm btn-secondary">Copy All</button>
+              </div>
+              <pre id="newKeysOutput"></pre>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-top">
+              <h3>All License Keys</h3>
+              <select id="keyFilterSelect" class="search-input" style="width: 150px;">
+                <option value="all">All Keys</option>
+                <option value="unused">Unused Only</option>
+                <option value="redeemed">Redeemed Only</option>
+                <option value="revoked">Revoked Only</option>
+              </select>
+            </div>
+            <div id="keysTableWrap" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. All Hosted Sites -->
+      <section id="sec-sites" class="admin-section">
+        <div class="panel-card">
+          <div class="card-top">
+            <h3>All Users' Hosted Sites &amp; Meta Tags</h3>
+            <input id="siteSearchInput" type="search" class="search-input" placeholder="Search company, user email, domain...">
+          </div>
+          <div id="adminSitesTableWrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 6. Platform Settings -->
+      <section id="sec-settings" class="admin-section">
+        <form id="platformSettingsForm" class="split-2">
+          <div class="panel-card">
+            <h3>Authentication &amp; Access Controls</h3>
+            <div class="field">
+              <label for="setBrandName">Website Brand Name</label>
+              <input id="setBrandName" type="text" value="Netlify Site Builder">
+            </div>
+
+            <div class="toggle-stack">
+              <label class="toggle-box">
+                <input id="setAllowGmail" type="checkbox">
+                <span><strong>Gmail Sign-In</strong> (Turn ON/OFF Google Gmail login on main site)</span>
+              </label>
+              <label class="toggle-box">
+                <input id="setAllowSignup" type="checkbox">
+                <span><strong>Email / Password Signup</strong> (Allow users to register with email)</span>
+              </label>
+              <label class="toggle-box">
+                <input id="setRequireSub" type="checkbox">
+                <span><strong>Require Subscription to Deploy</strong> (SaaS Mode)</span>
+              </label>
+              <label class="toggle-box">
+                <input id="setSharedToken" type="checkbox">
+                <span><strong>Shared Platform Netlify Token</strong> (Let paid users deploy via your saved token)</span>
+              </label>
+              <label class="toggle-box">
+                <input id="setMaintenance" type="checkbox">
+                <span><strong>Maintenance Mode</strong> (Temporarily pause user deployments)</span>
+              </label>
+            </div>
+
+            <div class="field" style="margin-top: 1rem;">
+              <label for="setGoogleClientId">Google OAuth Client ID (Optional for live Google Sign-In button)</label>
+              <input id="setGoogleClientId" type="text" placeholder="Leave blank to use built-in Gmail Sign-In">
+            </div>
+
+            <div class="field">
+              <label for="setNetlifyToken">Platform Netlify Personal Access Token (Optional update)</label>
+              <input id="setNetlifyToken" type="password" placeholder="Leave blank to keep existing saved token">
+              <small id="setNetlifyTokenHint" class="hint"></small>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>WhatsApp &amp; Telegram Contact (Manual Order — No Gateway)</h3>
+            <div class="field">
+              <label for="setWhatsapp">WhatsApp Number (with country code)</label>
+              <input id="setWhatsapp" type="text" placeholder="e.g. +8801340741368">
+            </div>
+            <div class="field">
+              <label for="setTelegram">Telegram Username (without @ or with @)</label>
+              <input id="setTelegram" type="text" placeholder="e.g. raisulrumon">
+            </div>
+            <div class="field">
+              <label for="setContactNote">Subscription Order Instructions</label>
+              <textarea id="setContactNote" rows="4"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" style="margin-top: 0.75rem;">
+              Save Platform Settings
+            </button>
+
+            <hr class="sep">
+
+            <h3>Change Admin Password</h3>
+            <div class="field">
+              <label for="newAdminEmail">Admin Email</label>
+              <input id="newAdminEmail" type="email">
+            </div>
+            <div class="field">
+              <label for="newAdminPass">New Password (min 6 chars)</label>
+              <input id="newAdminPass" type="password" minlength="6" placeholder="Enter new password">
+            </div>
+            <button id="changeAdminPassBtn" type="button" class="btn btn-secondary btn-full">Update Admin Credentials</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Assign Plan Modal -->
+  <div id="assignModal" class="auth-gate hidden">
+    <div class="auth-card" style="max-width: 460px;">
+      <h2 id="assignModalTitle">Assign / Extend User Plan</h2>
+      <p id="assignModalUser" style="margin-bottom: 1rem;"></p>
+      <form id="assignForm">
+        <input id="assignUserId" type="hidden">
+        <div class="field">
+          <label for="assignPackageId">Package</label>
+          <select id="assignPackageId"></select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="assignDays">Duration (Days)</label>
+            <input id="assignDays" type="number" min="1" value="30">
+          </div>
+          <div class="field">
+            <label for="assignMaxSites">Max Sites</label>
+            <input id="assignMaxSites" type="number" min="1" value="5">
+          </div>
+        </div>
+        <label class="toggle-box" style="margin-bottom: 1rem;">
+          <input id="assignResetUsage" type="checkbox" checked>
+          <span>Reset Used Sites Counter to 0</span>
+        </label>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Activate Plan</button>
+          <button id="closeAssignBtn" type="button" class="btn btn-ghost">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>
