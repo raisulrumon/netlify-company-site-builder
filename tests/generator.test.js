@@ -146,3 +146,30 @@ test('generateCompanySiteHtml supports new categories and optional EIN/Tax and L
   assert.doesNotMatch(withoutTax.html, /EIN \/ Tax ID/);
   assert.doesNotMatch(withoutTax.html, /License \/ Reg\. No\./);
 });
+
+test('generateCompanySiteHtml applies selected country geo meta tags, locale, and tax label', () => {
+  const usSite = generateCompanySiteHtml({
+    companyName: 'Liberty Builders LLC',
+    address: '500 5th Ave, New York, NY',
+    phone: '+1 212-555-0199',
+    country: 'US',
+    einTaxId: '12-3456789'
+  });
+  assert.match(usSite.headSection, /<meta property="og:locale" content="en_US">/);
+  assert.match(usSite.headSection, /<meta name="geo.region" content="US">/);
+  assert.match(usSite.headSection, /<meta name="geo.placename" content="United States">/);
+  assert.match(usSite.headSection, /"addressCountry":"US"/);
+  assert.match(usSite.html, /United States/);
+  assert.match(usSite.html, /EIN \/ Tax ID/);
+
+  const uaeSite = generateCompanySiteHtml({
+    companyName: 'Gulf Horizon Trading',
+    address: 'Business Bay, Dubai',
+    phone: '+971 50-000-0000',
+    country: 'AE',
+    einTaxId: 'TRN-100200300'
+  });
+  assert.match(uaeSite.headSection, /<meta name="geo.region" content="AE">/);
+  assert.match(uaeSite.html, /TRN \/ Tax ID/);
+  assert.match(uaeSite.html, /United Arab Emirates/);
+});
