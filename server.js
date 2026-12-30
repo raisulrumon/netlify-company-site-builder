@@ -246,6 +246,8 @@ function createAppServer({
             address: body.address,
             phone: body.phone,
             email: body.email,
+            einTaxId: body.einTaxId,
+            regNumber: body.regNumber,
             tagline: body.tagline,
             variant: body.variant || 'executive',
             industry: body.industry || 'auto',
