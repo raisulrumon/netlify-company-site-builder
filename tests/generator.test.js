@@ -121,3 +121,28 @@ test('generateCompanySiteHtml supports editorial, minimal, and industrial layout
   const industrial = generateCompanySiteHtml({ ...base, variant: 'industrial', theme: 'crimson' });
   assert.match(industrial.html, /class="hero hero-industrial"/);
 });
+
+test('generateCompanySiteHtml supports new categories and optional EIN/Tax and License fields', () => {
+  const withTax = generateCompanySiteHtml({
+    companyName: 'Delta Legal & Tax Advisory',
+    address: 'Gulshan 2, Dhaka',
+    phone: '+8801711998877',
+    industry: 'legal',
+    einTaxId: 'EIN 98-7654321',
+    regNumber: 'TL-2026-4455'
+  });
+  assert.match(withTax.html, /Legal, Tax &amp; Advisory Services/);
+  assert.match(withTax.html, /EIN 98-7654321/);
+  assert.match(withTax.html, /TL-2026-4455/);
+  assert.match(withTax.headSection, /"taxID":"EIN 98-7654321"/);
+
+  const withoutTax = generateCompanySiteHtml({
+    companyName: 'Bright Future Academy',
+    address: 'Mirpur, Dhaka',
+    phone: '+8801811223344',
+    industry: 'education'
+  });
+  assert.match(withoutTax.html, /Programs &amp; Training Tracks/);
+  assert.doesNotMatch(withoutTax.html, /EIN \/ Tax ID/);
+  assert.doesNotMatch(withoutTax.html, /License \/ Reg\. No\./);
+});
