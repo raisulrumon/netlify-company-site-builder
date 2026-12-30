@@ -13,7 +13,8 @@ const state = {
     hasToken: false,
     tokenPreview: '',
     defaultTheme: 'amber',
-    defaultIndustry: 'auto'
+    defaultIndustry: 'auto',
+    defaultCountry: 'BD'
   }
 };
 
@@ -29,6 +30,7 @@ const els = {
   variant: document.getElementById('variant'),
   industry: document.getElementById('industry'),
   theme: document.getElementById('theme'),
+  country: document.getElementById('country'),
   officeHours: document.getElementById('officeHours'),
   metaTitle: document.getElementById('metaTitle'),
   metaDescription: document.getElementById('metaDescription'),
@@ -81,6 +83,7 @@ const els = {
   settingsTokenHint: document.getElementById('settingsTokenHint'),
   settingsDefaultTheme: document.getElementById('settingsDefaultTheme'),
   settingsDefaultIndustry: document.getElementById('settingsDefaultIndustry'),
+  settingsDefaultCountry: document.getElementById('settingsDefaultCountry'),
   settingsStatusBanner: document.getElementById('settingsStatusBanner'),
   saveSettingsBtn: document.getElementById('saveSettingsBtn'),
   testModalConnectionBtn: document.getElementById('testModalConnectionBtn'),
@@ -165,11 +168,14 @@ async function loadSettings({ applyDefaults = false } = {}) {
     }
     const effectiveTheme = data.serverless && local.defaultTheme ? local.defaultTheme : data.defaultTheme;
     const effectiveIndustry = data.serverless && local.defaultIndustry ? local.defaultIndustry : data.defaultIndustry;
+    const effectiveCountry = data.serverless && local.defaultCountry ? local.defaultCountry : data.defaultCountry;
     els.settingsDefaultTheme.value = effectiveTheme || 'amber';
     els.settingsDefaultIndustry.value = effectiveIndustry || 'auto';
+    els.settingsDefaultCountry.value = effectiveCountry || 'BD';
     if (applyDefaults) {
       if (effectiveTheme) els.theme.value = effectiveTheme;
       if (effectiveIndustry) els.industry.value = effectiveIndustry;
+      if (effectiveCountry) els.country.value = effectiveCountry;
     }
     renderApiConnectionStatus();
   } catch {
@@ -191,7 +197,8 @@ async function saveSettings() {
   const tokenVal = els.settingsTokenInput.value.trim();
   const payload = {
     defaultTheme: els.settingsDefaultTheme.value,
-    defaultIndustry: els.settingsDefaultIndustry.value
+    defaultIndustry: els.settingsDefaultIndustry.value,
+    defaultCountry: els.settingsDefaultCountry.value
   };
   if (tokenVal) {
     payload.netlifyToken = tokenVal;
@@ -218,16 +225,19 @@ async function saveSettings() {
       saveLocalBackup({
         netlifyToken: tokenVal,
         defaultTheme: payload.defaultTheme,
-        defaultIndustry: payload.defaultIndustry
+        defaultIndustry: payload.defaultIndustry,
+        defaultCountry: payload.defaultCountry
       });
     } else {
       saveLocalBackup({
         defaultTheme: payload.defaultTheme,
-        defaultIndustry: payload.defaultIndustry
+        defaultIndustry: payload.defaultIndustry,
+        defaultCountry: payload.defaultCountry
       });
     }
     els.theme.value = data.defaultTheme || els.theme.value;
     els.industry.value = data.defaultIndustry || els.industry.value;
+    els.country.value = data.defaultCountry || els.country.value;
     els.settingsTokenInput.value = '';
     renderApiConnectionStatus();
     generatePreview();
@@ -391,6 +401,7 @@ function collectPayload() {
     variant: els.variant.value,
     industry: els.industry.value === 'auto' ? '' : els.industry.value,
     theme: els.theme.value,
+    country: els.country.value,
     officeHours: els.officeHours.value.trim(),
     meta: {
       title: els.metaTitle.value.trim(),
@@ -553,6 +564,7 @@ function renderHistoryList() {
       if (item.variant) els.variant.value = item.variant;
       if (item.industry) els.industry.value = item.industry;
       if (item.theme) els.theme.value = item.theme;
+      if (item.country) els.country.value = item.country;
       els.rawHeadTags.value = item.rawHeadTags || '';
       els.customDomain.value = item.customDomain || '';
       generatePreview();
