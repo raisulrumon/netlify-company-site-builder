@@ -17,16 +17,24 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button id="openPricingBtn" type="button" class="btn btn-primary-outline">
+          Plans &amp; Key
+        </button>
+        <button id="openAccountBtn" type="button" class="btn btn-settings">
+          <span id="userStatusDot" class="status-dot offline"></span>
+          <span id="userStatusText">Sign In / Dashboard</span>
+        </button>
         <button id="openSettingsBtn" type="button" class="btn btn-settings">
           <span id="apiStatusDot" class="status-dot offline"></span>
-          <span id="apiStatusText">Settings &amp; API</span>
+          <span id="apiStatusText">API</span>
         </button>
         <button id="downloadHtmlBtn" type="button" class="btn btn-secondary">
-          Download index.html
+          Download HTML
         </button>
         <button id="openHistoryTopBtn" type="button" class="btn btn-ghost">
-          Host History (<span id="historyCountTop">0</span>)
+          History (<span id="historyCountTop">0</span>)
         </button>
+        <a href="/admin" class="btn btn-ghost">Admin</a>
       </div>
     </div>
   </header>
@@ -421,6 +429,132 @@
           <button id="cancelSettingsBtn" type="button" class="btn btn-ghost">Close</button>
           <button id="saveSettingsBtn" type="button" class="btn btn-primary">Save &amp; Verify</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Auth & Dashboard Modal -->
+  <div id="accountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="accountModalTitle">User Account &amp; Subscription Dashboard</h2>
+          <p>Sign in with Gmail or Email, view your site quota, or activate a license key.</p>
+        </div>
+        <button id="closeAccountBtn" type="button" class="btn btn-sm btn-ghost">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Auth View (Signed Out) -->
+        <div id="authSection">
+          <div id="gmailLoginBox" class="gmail-box">
+            <div class="gmail-box-head">
+              <strong>Sign In with Gmail</strong>
+              <span class="hint">Fast access with your Google @gmail.com address</span>
+            </div>
+            <div class="grid-2" style="margin-top:0.6rem;">
+              <div class="field">
+                <label for="gmailAddressInput">Gmail Address</label>
+                <input id="gmailAddressInput" type="email" placeholder="yourname@gmail.com">
+              </div>
+              <div class="field">
+                <label for="gmailNameInput">Your Name</label>
+                <input id="gmailNameInput" type="text" placeholder="Your Full Name">
+              </div>
+            </div>
+            <button id="gmailSignInBtn" type="button" class="btn btn-gmail btn-full">
+              <span class="g-badge">G</span> Continue with Gmail
+            </button>
+          </div>
+
+          <div id="gmailDisabledNotice" class="status-banner info hidden">
+            Gmail Sign-In is currently turned OFF by the administrator. Please use Email &amp; Password below.
+          </div>
+
+          <div class="auth-divider"><span>OR USE EMAIL &amp; PASSWORD</span></div>
+
+          <div class="auth-mode-tabs">
+            <button id="tabEmailLoginBtn" type="button" class="btn btn-sm btn-primary-outline">Sign In</button>
+            <button id="tabEmailSignupBtn" type="button" class="btn btn-sm btn-ghost">Create Account</button>
+          </div>
+
+          <form id="emailAuthForm" style="margin-top:0.75rem;">
+            <div id="signupNameField" class="field hidden">
+              <label for="authNameInput">Full Name</label>
+              <input id="authNameInput" type="text" placeholder="Enter your name">
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="authEmailInput">Email</label>
+                <input id="authEmailInput" type="email" required placeholder="you@example.com">
+              </div>
+              <div class="field">
+                <label for="authPasswordInput">Password</label>
+                <input id="authPasswordInput" type="password" required minlength="6" placeholder="Min 6 characters">
+              </div>
+            </div>
+            <button id="emailAuthSubmitBtn" type="submit" class="btn btn-primary btn-full">Sign In with Email</button>
+          </form>
+        </div>
+
+        <!-- Dashboard View (Signed In) -->
+        <div id="userDashboardSection" class="hidden">
+          <div class="user-dash-header">
+            <div>
+              <h3 id="dashUserName">User</h3>
+              <p id="dashUserEmail" class="hint"></p>
+            </div>
+            <button id="userLogoutBtn" type="button" class="btn btn-sm btn-danger">Sign Out</button>
+          </div>
+
+          <div class="dash-plan-card">
+            <div class="label-row">
+              <div>
+                <span class="hint">Active Subscription</span>
+                <h4 id="dashPlanName">No Active Plan</h4>
+              </div>
+              <span id="dashPlanBadge" class="url-pill">Inactive</span>
+            </div>
+            <div class="quota-bar-bg">
+              <div id="dashQuotaFill" class="quota-bar-fill" style="width:0%"></div>
+            </div>
+            <div class="label-row" style="margin-top:0.45rem; margin-bottom:0;">
+              <span id="dashQuotaText" class="hint">0 / 0 sites used</span>
+              <span id="dashExpiryText" class="hint"></span>
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <label for="redeemKeyInput">Activate Subscription License Key</label>
+            <div class="token-row" style="margin-top:0.4rem;">
+              <input id="redeemKeyInput" type="text" class="mono" placeholder="NSB-XXXX-XXXX-XXXX">
+              <button id="redeemKeyBtn" type="button" class="btn btn-primary">Activate Key</button>
+            </div>
+            <span class="hint">Don't have a key? <button id="openPricingFromDashBtn" type="button" class="inline-link-btn">View Plans &amp; Contact on WhatsApp / Telegram</button></span>
+          </div>
+        </div>
+
+        <div id="accountStatusBanner" class="status-banner hidden" style="margin-top:0.9rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscription Pricing & WhatsApp/Telegram Order Modal (No Gateway) -->
+  <div id="pricingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pricingModalTitle">
+    <div class="modal-card modal-wide" style="max-width: 820px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="pricingModalTitle">Subscription Packages</h2>
+          <p id="pricingContactNote">Contact us on WhatsApp or Telegram to purchase a license key. No payment gateway needed.</p>
+        </div>
+        <button id="closePricingBtn" type="button" class="btn btn-sm btn-ghost">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="pricingGrid" class="pricing-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <span class="hint">Already received a key? Open <strong>Sign In / Dashboard</strong> to activate it.</span>
+        <button id="pricingActivateBtn" type="button" class="btn btn-primary-outline">Activate License Key</button>
       </div>
     </div>
   </div>
