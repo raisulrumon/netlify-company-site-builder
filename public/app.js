@@ -6,6 +6,10 @@ const state = {
   headSection: '',
   sites: [],
   history: [],
+  platform: null,
+  currentUser: null,
+  userQuota: null,
+  emailAuthMode: 'login',
   lastDeployedUrl: '',
   lastDeployedMeta: '',
   localToken: '',
@@ -87,7 +91,46 @@ const els = {
   settingsStatusBanner: document.getElementById('settingsStatusBanner'),
   saveSettingsBtn: document.getElementById('saveSettingsBtn'),
   testModalConnectionBtn: document.getElementById('testModalConnectionBtn'),
-  clearTokenBtn: document.getElementById('clearTokenBtn')
+  clearTokenBtn: document.getElementById('clearTokenBtn'),
+  // User Dashboard, Gmail Auth & Pricing
+  openPricingBtn: document.getElementById('openPricingBtn'),
+  openAccountBtn: document.getElementById('openAccountBtn'),
+  userStatusDot: document.getElementById('userStatusDot'),
+  userStatusText: document.getElementById('userStatusText'),
+  accountModal: document.getElementById('accountModal'),
+  closeAccountBtn: document.getElementById('closeAccountBtn'),
+  authSection: document.getElementById('authSection'),
+  gmailLoginBox: document.getElementById('gmailLoginBox'),
+  gmailDisabledNotice: document.getElementById('gmailDisabledNotice'),
+  gmailAddressInput: document.getElementById('gmailAddressInput'),
+  gmailNameInput: document.getElementById('gmailNameInput'),
+  gmailSignInBtn: document.getElementById('gmailSignInBtn'),
+  tabEmailLoginBtn: document.getElementById('tabEmailLoginBtn'),
+  tabEmailSignupBtn: document.getElementById('tabEmailSignupBtn'),
+  emailAuthForm: document.getElementById('emailAuthForm'),
+  signupNameField: document.getElementById('signupNameField'),
+  authNameInput: document.getElementById('authNameInput'),
+  authEmailInput: document.getElementById('authEmailInput'),
+  authPasswordInput: document.getElementById('authPasswordInput'),
+  emailAuthSubmitBtn: document.getElementById('emailAuthSubmitBtn'),
+  userDashboardSection: document.getElementById('userDashboardSection'),
+  dashUserName: document.getElementById('dashUserName'),
+  dashUserEmail: document.getElementById('dashUserEmail'),
+  userLogoutBtn: document.getElementById('userLogoutBtn'),
+  dashPlanName: document.getElementById('dashPlanName'),
+  dashPlanBadge: document.getElementById('dashPlanBadge'),
+  dashQuotaFill: document.getElementById('dashQuotaFill'),
+  dashQuotaText: document.getElementById('dashQuotaText'),
+  dashExpiryText: document.getElementById('dashExpiryText'),
+  redeemKeyInput: document.getElementById('redeemKeyInput'),
+  redeemKeyBtn: document.getElementById('redeemKeyBtn'),
+  openPricingFromDashBtn: document.getElementById('openPricingFromDashBtn'),
+  accountStatusBanner: document.getElementById('accountStatusBanner'),
+  pricingModal: document.getElementById('pricingModal'),
+  closePricingBtn: document.getElementById('closePricingBtn'),
+  pricingContactNote: document.getElementById('pricingContactNote'),
+  pricingGrid: document.getElementById('pricingGrid'),
+  pricingActivateBtn: document.getElementById('pricingActivateBtn')
 };
 
 function showBanner(el, type, htmlContent) {
@@ -102,6 +145,119 @@ function showStatus(type, htmlContent) {
 
 function showSettingsStatus(type, htmlContent) {
   showBanner(els.settingsStatusBanner, type, htmlContent);
+}
+
+function showAccountStatus(type, htmlContent) {
+  showBanner(els.accountStatusBanner, type, htmlContent);
+}
+
+async function loadPlatformAndUser() {
+  try {
+    const [platRes, meRes] = await Promise.all([fetch('/api/platform'), fetch('/api/auth/me')]);
+    if (platRes.ok) {
+      state.platform = await platRes.json();
+      renderPlatformControls();
+    }
+    if (meRes.ok) {
+      const me = await meRes.json();
+      state.currentUser = me.user;
+      state.userQuota = me.quota;
+      renderUserAccountState();
+    }
+  } catch {
+    // Non-fatal
+  }
+}
+
+function renderPlatformControls() {
+  const p = state.platform;
+  if (!p) return;
+  const gmailOn = Boolean(p.allowGmailLogin);
+  els.gmailLoginBox.classList.toggle('hidden', !gmailOn);
+  els.gmailDisabledNotice.classList.toggle('hidden', gmailOn);
+  els.tabEmailSignupBtn.classList.toggle('hidden', !p.allowEmailSignup);
+  if (p.contactNote) {
+    els.pricingContactNote.textContent = p.contactNote;
+  }
+  renderPricingPackages();
+}
+
+function renderUserAccountState() {
+  const user = state.currentUser;
+  const quota = state.userQuota;
+  if (!user) {
+    els.userStatusDot.className = 'status-dot offline';
+    els.userStatusText.textContent = 'Sign In / Dashboard';
+    els.authSection.classList.remove('hidden');
+    els.userDashboardSection.classList.add('hidden');
+    return;
+  }
+
+  els.userStatusDot.className = 'status-dot online';
+  els.userStatusText.textContent = quota?.active
+    ? `${user.name} (${quota.remaining} left)`
+    : `${user.name} (No Plan)`;
+
+  els.authSection.classList.add('hidden');
+  els.userDashboardSection.classList.remove('hidden');
+  els.dashUserName.textContent = user.name;
+  els.dashUserEmail.textContent = `${user.email} • Signed in via ${user.authProvider || 'email'}`;
+
+  const sub = user.subscription;
+  if (sub && sub.packageName) {
+    els.dashPlanName.textContent = sub.packageName;
+    els.dashPlanBadge.textContent = quota?.active ? 'Active' : quota?.reason || 'Expired';
+    const pct = sub.maxSites > 0 ? Math.min(100, Math.round(((sub.usedSites || 0) / sub.maxSites) * 100)) : 0;
+    els.dashQuotaFill.style.width = `${pct}%`;
+    els.dashQuotaText.textContent = `${sub.usedSites || 0} / ${sub.maxSites} sites deployed (${quota?.remaining || 0} remaining)`;
+    els.dashExpiryText.textContent = sub.expiresAt ? `Expires: ${new Date(sub.expiresAt).toLocaleDateString()}` : '';
+  } else {
+    els.dashPlanName.textContent = 'No Active Plan';
+    els.dashPlanBadge.textContent = 'Free Preview';
+    els.dashQuotaFill.style.width = '0%';
+    els.dashQuotaText.textContent = 'Activate a license key to start hosting';
+    els.dashExpiryText.textContent = '';
+  }
+}
+
+function renderPricingPackages() {
+  const p = state.platform;
+  if (!p || !Array.isArray(p.packages)) return;
+  const waDigits = String(p.whatsappNumber || '').replace(/[^\d]/g, '');
+  const tgUser = String(p.telegramUsername || '').replace(/^@/, '');
+  const buyerEmail = state.currentUser?.email ? ` (My Email: ${state.currentUser.email})` : '';
+
+  els.pricingGrid.innerHTML = p.packages
+    .map((pkg) => {
+      const orderText = `Hello! I want to buy the ${pkg.name} (${pkg.priceText}, ${pkg.maxSites} sites / ${pkg.durationDays} days)${buyerEmail}. Please send me a license key.`;
+      const waUrl = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(orderText)}` : '';
+      const tgUrl = tgUser ? `https://t.me/${encodeURIComponent(tgUser)}` : '';
+      return `
+        <div class="pkg-card">
+          <div>
+            ${pkg.badge ? `<span class="url-pill">${escapeUi(pkg.badge)}</span>` : ''}
+            <h3 style="margin-top:0.45rem;">${escapeUi(pkg.name)}</h3>
+            <div class="pkg-price">${escapeUi(pkg.priceText)}</div>
+            <p class="hint" style="margin-bottom:0.7rem;">${pkg.maxSites} Websites &bull; ${pkg.durationDays} Days</p>
+            <ul class="pkg-features">
+              ${(pkg.features || []).map((f) => `<li>${escapeUi(f)}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="order-btns">
+            ${
+              waUrl
+                ? `<a href="${escapeUi(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-whatsapp">Order on WhatsApp &nearr;</a>`
+                : ''
+            }
+            ${
+              tgUrl
+                ? `<a href="${escapeUi(tgUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-telegram">Order on Telegram (@${escapeUi(tgUser)}) &nearr;</a>`
+                : ''
+            }
+          </div>
+        </div>`;
+    })
+    .join('');
 }
 
 function escapeUi(text) {
@@ -737,7 +893,8 @@ async function handleDeploySubmit(event) {
     showStatus('error', 'Company Name, Address, and Phone Number are all required.');
     return;
   }
-  if (!state.settings.hasToken) {
+  const hasSavedOrPlatformToken = state.settings.hasToken || state.platform?.allowSharedNetlifyToken;
+  if (!hasSavedOrPlatformToken) {
     openSettingsModal();
     showSettingsStatus('info', 'Please save your Netlify Personal Access Token here once before deploying.');
     return;
@@ -759,7 +916,20 @@ async function handleDeploySubmit(event) {
     });
     const data = await res.json();
     if (!res.ok) {
+      if (data.code === 'AUTH_REQUIRED' || data.code === 'SUBSCRIPTION_REQUIRED') {
+        els.accountStatusBanner.classList.add('hidden');
+        els.accountModal.classList.remove('hidden');
+        showAccountStatus('error', escapeUi(data.error));
+      }
       throw new Error(data.error || 'Deployment failed.');
+    }
+
+    if (data.quota) {
+      state.userQuota = data.quota;
+      if (state.currentUser?.subscription) {
+        state.currentUser.subscription.usedSites = data.quota.usedSites;
+      }
+      renderUserAccountState();
     }
 
     const liveUrl = data.site.url || data.deploy.siteUrl;
@@ -925,9 +1095,133 @@ els.copyFullHtmlBtn.addEventListener('click', async () => {
   showStatus('info', 'Copied full <code>index.html</code> source to clipboard.');
 });
 
+// Account, Gmail Login, Key Activation & Pricing Events
+els.openAccountBtn.addEventListener('click', () => {
+  els.accountStatusBanner.classList.add('hidden');
+  els.accountModal.classList.remove('hidden');
+});
+els.closeAccountBtn.addEventListener('click', () => els.accountModal.classList.add('hidden'));
+els.accountModal.addEventListener('click', (e) => {
+  if (e.target === els.accountModal) els.accountModal.classList.add('hidden');
+});
+
+els.openPricingBtn.addEventListener('click', () => {
+  renderPricingPackages();
+  els.pricingModal.classList.remove('hidden');
+});
+els.closePricingBtn.addEventListener('click', () => els.pricingModal.classList.add('hidden'));
+els.pricingModal.addEventListener('click', (e) => {
+  if (e.target === els.pricingModal) els.pricingModal.classList.add('hidden');
+});
+els.openPricingFromDashBtn.addEventListener('click', () => {
+  els.accountModal.classList.add('hidden');
+  renderPricingPackages();
+  els.pricingModal.classList.remove('hidden');
+});
+els.pricingActivateBtn.addEventListener('click', () => {
+  els.pricingModal.classList.add('hidden');
+  els.accountModal.classList.remove('hidden');
+});
+
+els.tabEmailLoginBtn.addEventListener('click', () => {
+  state.emailAuthMode = 'login';
+  els.signupNameField.classList.add('hidden');
+  els.emailAuthSubmitBtn.textContent = 'Sign In with Email';
+});
+els.tabEmailSignupBtn.addEventListener('click', () => {
+  state.emailAuthMode = 'register';
+  els.signupNameField.classList.remove('hidden');
+  els.emailAuthSubmitBtn.textContent = 'Create Account';
+});
+
+els.gmailSignInBtn.addEventListener('click', async () => {
+  const email = els.gmailAddressInput.value.trim();
+  const name = els.gmailNameInput.value.trim();
+  els.gmailSignInBtn.disabled = true;
+  try {
+    const res = await fetch('/api/auth/gmail', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, name })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Gmail sign-in failed.');
+    state.currentUser = data.user;
+    state.userQuota = data.quota;
+    renderUserAccountState();
+    showAccountStatus('success', `Signed in with Gmail (${escapeUi(data.user.email)})!`);
+    loadHistory();
+  } catch (err) {
+    showAccountStatus('error', escapeUi(err.message));
+  } finally {
+    els.gmailSignInBtn.disabled = false;
+  }
+});
+
+els.emailAuthForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const endpoint = state.emailAuthMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: els.authNameInput.value.trim(),
+        email: els.authEmailInput.value.trim(),
+        password: els.authPasswordInput.value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Authentication failed.');
+    state.currentUser = data.user;
+    state.userQuota = data.quota;
+    els.authPasswordInput.value = '';
+    renderUserAccountState();
+    showAccountStatus('success', `Welcome, ${escapeUi(data.user.name)}!`);
+    loadHistory();
+  } catch (err) {
+    showAccountStatus('error', escapeUi(err.message));
+  }
+});
+
+els.userLogoutBtn.addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  state.currentUser = null;
+  state.userQuota = null;
+  renderUserAccountState();
+  showAccountStatus('info', 'Signed out successfully.');
+});
+
+els.redeemKeyBtn.addEventListener('click', async () => {
+  const keyCode = els.redeemKeyInput.value.trim();
+  if (!keyCode) {
+    showAccountStatus('error', 'Please enter your license key.');
+    return;
+  }
+  els.redeemKeyBtn.disabled = true;
+  try {
+    const res = await fetch('/api/user/redeem', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keyCode })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Key activation failed.');
+    state.currentUser = data.user;
+    state.userQuota = data.quota;
+    els.redeemKeyInput.value = '';
+    renderUserAccountState();
+    showAccountStatus('success', `Plan activated: <strong>${escapeUi(data.subscription.packageName)}</strong>!`);
+  } catch (err) {
+    showAccountStatus('error', escapeUi(err.message));
+  } finally {
+    els.redeemKeyBtn.disabled = false;
+  }
+});
+
 // Initialize
 (async function init() {
-  await loadSettings({ applyDefaults: true });
+  await Promise.all([loadSettings({ applyDefaults: true }), loadPlatformAndUser()]);
   await loadHistory();
   toggleDeployModeFields();
   await generatePreview();
