@@ -45,6 +45,7 @@ export default async (req) => {
         tokenPreview: envToken ? `${envToken.slice(0, 6)}...${envToken.slice(-4)}` : '',
         defaultTheme: 'amber',
         defaultIndustry: 'auto',
+        defaultCountry: 'BD',
         serverless: true
       });
     }
@@ -62,6 +63,7 @@ export default async (req) => {
         tokenPreview: effectiveToken ? `${effectiveToken.slice(0, 6)}...${effectiveToken.slice(-4)}` : '',
         defaultTheme: body.defaultTheme || 'amber',
         defaultIndustry: body.defaultIndustry || 'auto',
+        defaultCountry: body.defaultCountry || 'BD',
         verifiedSiteCount,
         serverless: true
       });
@@ -73,6 +75,7 @@ export default async (req) => {
         tokenPreview: '',
         defaultTheme: 'amber',
         defaultIndustry: 'auto',
+        defaultCountry: 'BD',
         serverless: true
       });
     }
