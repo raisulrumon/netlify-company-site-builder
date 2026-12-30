@@ -192,6 +192,9 @@ function createAppServer({
         if (typeof body.defaultIndustry === 'string' && body.defaultIndustry.trim()) {
           updates.defaultIndustry = body.defaultIndustry.trim();
         }
+        if (typeof body.defaultCountry === 'string' && body.defaultCountry.trim()) {
+          updates.defaultCountry = body.defaultCountry.trim();
+        }
         if (typeof body.defaultRobots === 'string') {
           updates.defaultRobots = body.defaultRobots.trim();
         }
@@ -246,6 +249,7 @@ function createAppServer({
             address: body.address,
             phone: body.phone,
             email: body.email,
+            country: body.country || 'BD',
             einTaxId: body.einTaxId,
             regNumber: body.regNumber,
             tagline: body.tagline,
