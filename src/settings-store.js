@@ -44,6 +44,7 @@ function getPublicSettings(filePath = DEFAULT_SETTINGS_PATH) {
     tokenPreview: maskToken(token),
     defaultTheme: settings.defaultTheme || 'amber',
     defaultIndustry: settings.defaultIndustry || 'auto',
+    defaultCountry: settings.defaultCountry || 'BD',
     defaultRobots: settings.defaultRobots || 'index, follow',
     updatedAt: settings.updatedAt || null
   };
