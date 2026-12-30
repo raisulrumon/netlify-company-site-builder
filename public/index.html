@@ -65,6 +65,16 @@
               <input id="email" name="email" type="email" placeholder="e.g. info@company.com">
             </div>
 
+            <div class="field">
+              <label for="einTaxId">EIN / Tax ID / TIN (Optional)</label>
+              <input id="einTaxId" name="einTaxId" type="text" placeholder="e.g. EIN 12-3456789 or TIN 123456789">
+            </div>
+
+            <div class="field">
+              <label for="regNumber">License / Reg. No. (Optional)</label>
+              <input id="regNumber" name="regNumber" type="text" placeholder="e.g. Trade License / Reg. #">
+            </div>
+
             <div class="field span-2">
               <label for="tagline">Tagline / Short Intro (Optional)</label>
               <input id="tagline" name="tagline" type="text" placeholder="Leave blank for automatic professional tagline">
@@ -81,15 +91,21 @@
             </div>
 
             <div class="field">
-              <label for="industry">Business Content Pack</label>
+              <label for="industry">Business Category</label>
               <select id="industry" name="industry">
                 <option value="auto">Auto-Detect from Company Name</option>
                 <option value="engineering">Engineering &amp; Construction</option>
                 <option value="corporate">Corporate &amp; Consulting</option>
-                <option value="commerce">Retail, Trading &amp; Supply</option>
+                <option value="commerce">Retail, Wholesale &amp; Trading</option>
                 <option value="realestate">Real Estate &amp; Developers</option>
                 <option value="it">Software, Web &amp; IT Agency</option>
                 <option value="healthcare">Healthcare &amp; Diagnostics</option>
+                <option value="education">Education, Training &amp; Coaching</option>
+                <option value="logistics">Transport, Logistics &amp; Courier</option>
+                <option value="hospitality">Restaurant, Catering &amp; Hospitality</option>
+                <option value="legal">Legal, Tax &amp; Compliance Advisory</option>
+                <option value="manufacturing">Manufacturing &amp; Garments</option>
+                <option value="marketing">Digital Marketing &amp; Media</option>
               </select>
             </div>
 
@@ -340,15 +356,21 @@
           </div>
 
           <div class="field">
-            <label for="settingsDefaultIndustry">Default Content Pack</label>
+            <label for="settingsDefaultIndustry">Default Business Category</label>
             <select id="settingsDefaultIndustry">
               <option value="auto">Auto-Detect from Company Name</option>
               <option value="engineering">Engineering &amp; Construction</option>
               <option value="corporate">Corporate &amp; Consulting</option>
-              <option value="commerce">Retail, Trading &amp; Supply</option>
+              <option value="commerce">Retail, Wholesale &amp; Trading</option>
               <option value="realestate">Real Estate &amp; Developers</option>
               <option value="it">Software, Web &amp; IT Agency</option>
               <option value="healthcare">Healthcare &amp; Diagnostics</option>
+              <option value="education">Education, Training &amp; Coaching</option>
+              <option value="logistics">Transport, Logistics &amp; Courier</option>
+              <option value="hospitality">Restaurant, Catering &amp; Hospitality</option>
+              <option value="legal">Legal, Tax &amp; Compliance Advisory</option>
+              <option value="manufacturing">Manufacturing &amp; Garments</option>
+              <option value="marketing">Digital Marketing &amp; Media</option>
             </select>
           </div>
         </div>
