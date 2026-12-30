@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Netlify Company Site Builder — Meta Tag & Multi-Domain Deployer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">&#9670;</span>
+        <div>
+          <h1>Netlify Site Builder</h1>
+          <p>Company Website Generator &bull; Meta Tag Injector &bull; Host History &amp; Multi-Domain</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="openSettingsBtn" type="button" class="btn btn-settings">
+          <span id="apiStatusDot" class="status-dot offline"></span>
+          <span id="apiStatusText">Settings &amp; API</span>
+        </button>
+        <button id="downloadHtmlBtn" type="button" class="btn btn-secondary">
+          Download index.html
+        </button>
+        <button id="openHistoryTopBtn" type="button" class="btn btn-ghost">
+          Host History (<span id="historyCountTop">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel form-panel">
+      <form id="siteForm" novalidate>
+        <!-- 1. Company Details -->
+        <div class="section-card">
+          <div class="section-header">
+            <span class="step-pill">1</span>
+            <div>
+              <h2>Company Details</h2>
+              <p>Enter your company name, address, and phone number.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field span-2">
+              <label for="companyName">Company Name <span class="req">*</span></label>
+              <input id="companyName" name="companyName" type="text" required placeholder="e.g. Build Safe Engineering" value="Build Safe Engineering">
+            </div>
+
+            <div class="field span-2">
+              <label for="address">Company Address <span class="req">*</span></label>
+              <input id="address" name="address" type="text" required placeholder="e.g. Flat-1G, Saleh Mansion, 3/10 Naya Paltan, Ground Floor, Dhaka 1000" value="Flat-1G, Saleh Mansion, 3/10 Naya Paltan, Ground Floor, Dhaka 1000">
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone Number <span class="req">*</span></label>
+              <input id="phone" name="phone" type="tel" required placeholder="e.g. +880 1340741368" value="+880 1340741368">
+            </div>
+
+            <div class="field">
+              <label for="email">Email (Optional)</label>
+              <input id="email" name="email" type="email" placeholder="e.g. info@company.com">
+            </div>
+
+            <div class="field span-2">
+              <label for="tagline">Tagline / Short Intro (Optional)</label>
+              <input id="tagline" name="tagline" type="text" placeholder="Leave blank for automatic professional tagline">
+            </div>
+
+            <div class="field">
+              <label for="variant">Layout Variant</label>
+              <select id="variant" name="variant">
+                <option value="executive">Executive Split Hero</option>
+                <option value="editorial">Centered Editorial Showcase</option>
+                <option value="industrial">Industrial Technical Grid</option>
+                <option value="minimal">Minimalist Studio Clean</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="industry">Business Content Pack</label>
+              <select id="industry" name="industry">
+                <option value="auto">Auto-Detect from Company Name</option>
+                <option value="engineering">Engineering &amp; Construction</option>
+                <option value="corporate">Corporate &amp; Consulting</option>
+                <option value="commerce">Retail, Trading &amp; Supply</option>
+                <option value="realestate">Real Estate &amp; Developers</option>
+                <option value="it">Software, Web &amp; IT Agency</option>
+                <option value="healthcare">Healthcare &amp; Diagnostics</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="theme">Color Theme</label>
+              <select id="theme" name="theme">
+                <option value="amber">Warm Gold Executive</option>
+                <option value="indigo">Indigo Corporate</option>
+                <option value="emerald">Emerald Trust</option>
+                <option value="slate">Slate Modern</option>
+                <option value="crimson">Crimson Bold</option>
+                <option value="teal">Teal Horizon</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="officeHours">Office Hours (Optional)</label>
+              <input id="officeHours" name="officeHours" type="text" value="Sat – Thu: 9:00 AM – 7:00 PM">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Simple Meta Tag Box -->
+        <div class="section-card">
+          <div class="section-header">
+            <span class="step-pill">2</span>
+            <div>
+              <h2>Meta Tag (HTML &lt;head&gt;)</h2>
+              <p>Just paste your &lt;meta ...&gt; tag below and submit — it goes straight into &lt;head&gt;.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rawHeadTags">Paste Meta Tag(s)</label>
+            <textarea
+              id="rawHeadTags"
+              rows="3"
+              class="mono"
+              placeholder='<meta name="facebook-domain-verification" content="3n5eiy1440z60eqo1xmlb5tt23idix" />'
+            ></textarea>
+            <span class="hint">Example: <code>&lt;meta name="facebook-domain-verification" content="3n5eiy1440z60eqo1xmlb5tt23idix" /&gt;</code></span>
+          </div>
+
+          <div class="inline-actions">
+            <button id="applyMetaBtn" type="button" class="btn btn-primary-outline">
+              Submit Meta Tag &amp; Place in &lt;head&gt;
+            </button>
+          </div>
+
+          <details class="advanced-meta">
+            <summary>Optional SEO Fields (Title, Description, Custom Rows)</summary>
+            <div class="grid-2" style="margin-top: 0.85rem;">
+              <div class="field span-2">
+                <label for="metaTitle">Page &lt;title&gt;</label>
+                <input id="metaTitle" type="text" placeholder="Leave blank to use Company Name">
+              </div>
+              <div class="field span-2">
+                <label for="metaDescription">Meta Description</label>
+                <textarea id="metaDescription" rows="2" placeholder="Optional SEO description"></textarea>
+              </div>
+              <div class="field">
+                <label for="metaKeywords">Meta Keywords</label>
+                <input id="metaKeywords" type="text" placeholder="Optional keywords">
+              </div>
+              <div class="field">
+                <label for="metaRobots">Meta Robots</label>
+                <input id="metaRobots" type="text" value="index, follow">
+              </div>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-header">
+                <label>Extra Custom Meta Rows</label>
+                <button id="addMetaRowBtn" type="button" class="btn btn-sm btn-secondary">+ Add Row</button>
+              </div>
+              <div id="customMetaRows" class="meta-rows"></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- 3. Netlify Hosting, Connection Check & Multi-Domain -->
+        <div class="section-card">
+          <div class="section-header">
+            <span class="step-pill">3</span>
+            <div>
+              <h2>Netlify Hosting &amp; Connection Check</h2>
+              <p>Uses your saved Netlify API token from Settings automatically.</p>
+            </div>
+          </div>
+
+          <div id="savedApiBanner" class="api-pill-bar">
+            <div id="savedApiSummary" class="api-pill-text">Checking saved Netlify API status...</div>
+            <div class="api-pill-actions">
+              <button id="testConnectionBtn" type="button" class="btn btn-sm btn-success-outline">Check Connect</button>
+              <button id="configureApiInlineBtn" type="button" class="btn btn-sm btn-secondary">Settings</button>
+            </div>
+          </div>
+
+          <div id="connectCheckBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+          <div class="grid-2" style="margin-top: 0.9rem;">
+            <div class="field">
+              <label for="deployMode">Target Site</label>
+              <select id="deployMode">
+                <option value="new">Create Brand New Netlify Site</option>
+                <option value="existing">Update Existing Netlify Site</option>
+              </select>
+            </div>
+
+            <div class="field" id="siteNameField">
+              <label for="siteName">Subdomain Name (Optional)</label>
+              <div class="suffix-input">
+                <input id="siteName" type="text" placeholder="build-safe-engineering">
+                <span>.netlify.app</span>
+              </div>
+            </div>
+
+            <div class="field hidden" id="existingSiteField">
+              <label for="existingSiteSelect">Choose Existing Site</label>
+              <select id="existingSiteSelect">
+                <option value="">-- Click "My Netlify Sites" to load --</option>
+              </select>
+            </div>
+
+            <div class="field span-2">
+              <label for="customDomain">Custom Domain (Optional — Host on your own domain)</label>
+              <input id="customDomain" type="text" placeholder="e.g. buildsafeeng.com or www.buildsafeeng.com">
+            </div>
+          </div>
+
+          <div class="deploy-actions">
+            <button id="deployBtn" type="submit" class="btn btn-primary btn-lg">
+              Create &amp; Deploy to Netlify
+            </button>
+          </div>
+
+          <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+          <div id="verifyLiveRow" class="verify-live-row hidden">
+            <button id="verifyLiveBtn" type="button" class="btn btn-sm btn-success-outline">
+              Verify Live Site &amp; Meta Tag Connection
+            </button>
+            <span id="verifyLiveResult" class="hint"></span>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right Preview, Inspector, History & Sites Panel -->
+    <section class="panel preview-panel">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="preview" type="button" role="tab">Live Website Preview</button>
+        <button class="tab" data-tab="head" type="button" role="tab">HTML &lt;head&gt; Inspector</button>
+        <button class="tab" data-tab="history" type="button" role="tab">Host History (<span id="historyCountTab">0</span>)</button>
+        <button class="tab" data-tab="sites" type="button" role="tab">Netlify Sites &amp; Domains</button>
+      </div>
+
+      <div id="tab-preview" class="tab-content active">
+        <div class="preview-toolbar">
+          <span class="url-pill" id="previewTitlePill">Live Generated Output</span>
+          <button id="openNewTabBtn" type="button" class="btn btn-sm btn-primary-outline">Open Full-Screen Preview &nearr;</button>
+        </div>
+        <iframe id="previewFrame" title="Generated Company Website Preview" sandbox="allow-same-origin allow-forms allow-scripts"></iframe>
+      </div>
+
+      <div id="tab-head" class="tab-content">
+        <div class="code-toolbar">
+          <span>Exact &lt;head&gt; code deployed inside <code>index.html</code>:</span>
+          <div class="code-actions">
+            <button id="copyHeadBtn" type="button" class="btn btn-sm btn-secondary">Copy &lt;head&gt;</button>
+            <button id="copyFullHtmlBtn" type="button" class="btn btn-sm btn-ghost">Copy Full HTML</button>
+          </div>
+        </div>
+        <pre id="headCodeView" class="code-block"></pre>
+      </div>
+
+      <div id="tab-history" class="tab-content">
+        <div class="sites-toolbar">
+          <div>
+            <h3>Hosted Websites History</h3>
+            <p>Every site, domain, and meta tag you deploy is saved automatically here.</p>
+          </div>
+          <div class="code-actions">
+            <input id="historySearch" type="search" class="history-search" placeholder="Search company, domain, meta...">
+            <button id="clearHistoryBtn" type="button" class="btn btn-sm btn-danger">Clear All</button>
+          </div>
+        </div>
+        <div id="historyList" class="sites-list">
+          <div class="empty-state">
+            No deployments recorded yet. Once you deploy a site, its link, domain, and meta tag will stay saved here.
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-sites" class="tab-content">
+        <div class="sites-toolbar">
+          <div>
+            <h3>Hosted Sites &amp; Domains</h3>
+            <p>Manage all your Netlify websites and attach custom domains.</p>
+          </div>
+          <button id="refreshSitesBtn" type="button" class="btn btn-sm btn-primary-outline">Refresh Sites</button>
+        </div>
+        <div id="sitesList" class="sites-list">
+          <div class="empty-state">
+            Save your Netlify API Token in <strong>Settings</strong>, then click <strong>Refresh Sites</strong> to see all your hosted Netlify sites and domains.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle">Settings &amp; Saved Netlify API</h2>
+          <p>Save your Netlify Personal Access Token once on the server so you never have to paste it again.</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="btn btn-sm btn-ghost">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field">
+          <div class="label-row">
+            <label for="settingsTokenInput">Netlify Personal Access Token</label>
+            <a href="https://app.netlify.com/user/applications#personal-access-tokens" target="_blank" rel="noopener noreferrer" class="small-link">
+              Create Token on Netlify &nearr;
+            </a>
+          </div>
+          <div class="token-row">
+            <input id="settingsTokenInput" type="password" autocomplete="off" placeholder="nfp_xxxxxxxxxxxxxxxxxxxx">
+            <button id="toggleSettingsTokenBtn" type="button" class="btn btn-sm btn-ghost">Show</button>
+          </div>
+          <span id="settingsTokenHint" class="hint">Stored persistently in server settings (<code>data/settings.json</code>).</span>
+        </div>
+
+        <div class="grid-2" style="margin-top: 1rem;">
+          <div class="field">
+            <label for="settingsDefaultTheme">Default Color Theme</label>
+            <select id="settingsDefaultTheme">
+              <option value="amber">Warm Gold Executive</option>
+              <option value="indigo">Indigo Corporate</option>
+              <option value="emerald">Emerald Trust</option>
+              <option value="slate">Slate Modern</option>
+              <option value="crimson">Crimson Bold</option>
+              <option value="teal">Teal Horizon</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="settingsDefaultIndustry">Default Content Pack</label>
+            <select id="settingsDefaultIndustry">
+              <option value="auto">Auto-Detect from Company Name</option>
+              <option value="engineering">Engineering &amp; Construction</option>
+              <option value="corporate">Corporate &amp; Consulting</option>
+              <option value="commerce">Retail, Trading &amp; Supply</option>
+              <option value="realestate">Real Estate &amp; Developers</option>
+              <option value="it">Software, Web &amp; IT Agency</option>
+              <option value="healthcare">Healthcare &amp; Diagnostics</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="settingsStatusBanner" class="status-banner hidden"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="clearTokenBtn" type="button" class="btn btn-danger">Remove Saved Token</button>
+        <div class="modal-footer-right">
+          <button id="testModalConnectionBtn" type="button" class="btn btn-success-outline">Check Connect</button>
+          <button id="cancelSettingsBtn" type="button" class="btn btn-ghost">Close</button>
+          <button id="saveSettingsBtn" type="button" class="btn btn-primary">Save &amp; Verify</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
