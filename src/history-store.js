@@ -33,6 +33,8 @@ function appendHistoryEntry(entry, filePath = DEFAULT_HISTORY_PATH) {
     address: String(entry.address || ''),
     phone: String(entry.phone || ''),
     email: String(entry.email || ''),
+    einTaxId: String(entry.einTaxId || ''),
+    regNumber: String(entry.regNumber || ''),
     tagline: String(entry.tagline || ''),
     variant: String(entry.variant || 'executive'),
     industry: String(entry.industry || 'auto'),
