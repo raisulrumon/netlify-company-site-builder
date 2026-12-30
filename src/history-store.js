@@ -46,7 +46,9 @@ function appendHistoryEntry(entry, filePath = DEFAULT_HISTORY_PATH) {
     siteUrl: String(entry.siteUrl || ''),
     customDomain: entry.customDomain ? String(entry.customDomain) : null,
     deployId: String(entry.deployId || ''),
-    deployUrl: String(entry.deployUrl || '')
+    deployUrl: String(entry.deployUrl || ''),
+    userId: String(entry.userId || ''),
+    userEmail: String(entry.userEmail || '')
   };
 
   const next = [record, ...current].slice(0, 500);
