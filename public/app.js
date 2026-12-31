@@ -116,12 +116,21 @@ const els = {
   userDashboardSection: document.getElementById('userDashboardSection'),
   dashUserName: document.getElementById('dashUserName'),
   dashUserEmail: document.getElementById('dashUserEmail'),
+  dashAvatar: document.getElementById('dashAvatar'),
   userLogoutBtn: document.getElementById('userLogoutBtn'),
   dashPlanName: document.getElementById('dashPlanName'),
   dashPlanBadge: document.getElementById('dashPlanBadge'),
+  dashKpiUsed: document.getElementById('dashKpiUsed'),
+  dashKpiRemaining: document.getElementById('dashKpiRemaining'),
+  dashKpiDays: document.getElementById('dashKpiDays'),
+  dashQuotaPercent: document.getElementById('dashQuotaPercent'),
   dashQuotaFill: document.getElementById('dashQuotaFill'),
   dashQuotaText: document.getElementById('dashQuotaText'),
   dashExpiryText: document.getElementById('dashExpiryText'),
+  dashContactActions: document.getElementById('dashContactActions'),
+  dashRecentSites: document.getElementById('dashRecentSites'),
+  dashRefreshSitesBtn: document.getElementById('dashRefreshSitesBtn'),
+  openPricingFromAuthBtn: document.getElementById('openPricingFromAuthBtn'),
   redeemKeyInput: document.getElementById('redeemKeyInput'),
   redeemKeyBtn: document.getElementById('redeemKeyBtn'),
   openPricingFromDashBtn: document.getElementById('openPricingFromDashBtn'),
@@ -203,20 +212,109 @@ function renderUserAccountState() {
   els.dashUserName.textContent = user.name;
   els.dashUserEmail.textContent = `${user.email} • Signed in via ${user.authProvider || 'email'}`;
 
+  const parts = String(user.name || user.email || 'U').trim().split(/\s+/);
+  const initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
+  if (els.dashAvatar) els.dashAvatar.textContent = initials;
+
   const sub = user.subscription;
   if (sub && sub.packageName) {
+    const used = Number(sub.usedSites || 0);
+    const max = Number(sub.maxSites || 0);
+    const remaining = Number(quota?.remaining ?? Math.max(0, max - used));
+    const pct = max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 0;
+    const daysLeft = sub.expiresAt
+      ? Math.max(0, Math.ceil((new Date(sub.expiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+      : null;
+
     els.dashPlanName.textContent = sub.packageName;
-    els.dashPlanBadge.textContent = quota?.active ? 'Active' : quota?.reason || 'Expired';
-    const pct = sub.maxSites > 0 ? Math.min(100, Math.round(((sub.usedSites || 0) / sub.maxSites) * 100)) : 0;
+    els.dashPlanBadge.textContent = quota?.active ? 'Active Plan' : quota?.reason || 'Expired';
+    els.dashPlanBadge.className = quota?.active ? 'dash-badge' : 'dash-badge inactive';
+    if (els.dashKpiUsed) els.dashKpiUsed.textContent = String(used);
+    if (els.dashKpiRemaining) els.dashKpiRemaining.textContent = String(remaining);
+    if (els.dashKpiDays) els.dashKpiDays.textContent = daysLeft !== null ? `${daysLeft}d left` : 'Active';
+    if (els.dashQuotaPercent) els.dashQuotaPercent.textContent = `${pct}% used`;
     els.dashQuotaFill.style.width = `${pct}%`;
-    els.dashQuotaText.textContent = `${sub.usedSites || 0} / ${sub.maxSites} sites deployed (${quota?.remaining || 0} remaining)`;
+    els.dashQuotaText.textContent = `${used} / ${max} sites deployed`;
     els.dashExpiryText.textContent = sub.expiresAt ? `Expires: ${new Date(sub.expiresAt).toLocaleDateString()}` : '';
   } else {
     els.dashPlanName.textContent = 'No Active Plan';
     els.dashPlanBadge.textContent = 'Free Preview';
+    els.dashPlanBadge.className = 'dash-badge inactive';
+    if (els.dashKpiUsed) els.dashKpiUsed.textContent = '0';
+    if (els.dashKpiRemaining) els.dashKpiRemaining.textContent = '0';
+    if (els.dashKpiDays) els.dashKpiDays.textContent = 'Inactive';
+    if (els.dashQuotaPercent) els.dashQuotaPercent.textContent = '0% used';
     els.dashQuotaFill.style.width = '0%';
     els.dashQuotaText.textContent = 'Activate a license key to start hosting';
     els.dashExpiryText.textContent = '';
+  }
+
+  renderDashboardContactButtons();
+  loadUserDashboardSites();
+}
+
+function renderDashboardContactButtons() {
+  if (!els.dashContactActions || !state.platform) return;
+  const p = state.platform;
+  const waDigits = String(p.whatsappNumber || '').replace(/[^\d]/g, '');
+  const tgUser = String(p.telegramUsername || '').replace(/^@/, '');
+  const emailTag = state.currentUser?.email ? ` (${state.currentUser.email})` : '';
+  const msg = `Hello! I want to activate or renew my subscription key${emailTag}.`;
+
+  let html = '';
+  if (waDigits) {
+    html += `<a href="https://wa.me/${escapeUi(waDigits)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-whatsapp">WhatsApp &nearr;</a>`;
+  }
+  if (tgUser) {
+    html += `<a href="https://t.me/${escapeUi(tgUser)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-telegram">Telegram (@${escapeUi(tgUser)}) &nearr;</a>`;
+  }
+  els.dashContactActions.innerHTML = html;
+}
+
+async function loadUserDashboardSites() {
+  if (!els.dashRecentSites || !state.currentUser) return;
+  try {
+    const res = await fetch('/api/user/history');
+    if (!res.ok) return;
+    const data = await res.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (items.length === 0) {
+      els.dashRecentSites.innerHTML = '<div class="empty-mini">No websites deployed from this account yet.</div>';
+      return;
+    }
+    els.dashRecentSites.innerHTML = '';
+    items.slice(0, 8).forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'dash-site-row';
+      row.innerHTML = `
+        <div>
+          <strong>${escapeUi(item.companyName || item.siteName)}</strong>
+          <a href="${escapeUi(item.siteUrl)}" target="_blank" rel="noopener noreferrer">${escapeUi(item.customDomain || item.siteUrl)} &nearr;</a>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary dash-load-site">Load</button>
+      `;
+      row.querySelector('.dash-load-site').addEventListener('click', () => {
+        els.companyName.value = item.companyName || '';
+        els.address.value = item.address || '';
+        els.phone.value = item.phone || '';
+        els.email.value = item.email || '';
+        els.einTaxId.value = item.einTaxId || '';
+        els.regNumber.value = item.regNumber || '';
+        els.tagline.value = item.tagline || '';
+        if (item.variant) els.variant.value = item.variant;
+        if (item.industry) els.industry.value = item.industry;
+        if (item.theme) els.theme.value = item.theme;
+        if (item.country) els.country.value = item.country;
+        els.rawHeadTags.value = item.rawHeadTags || '';
+        els.customDomain.value = item.customDomain || '';
+        generatePreview();
+        els.accountModal.classList.add('hidden');
+        activateTab('preview');
+      });
+      els.dashRecentSites.appendChild(row);
+    });
+  } catch {
+    // Non-fatal
   }
 }
 
@@ -1118,6 +1216,16 @@ els.openPricingFromDashBtn.addEventListener('click', () => {
   renderPricingPackages();
   els.pricingModal.classList.remove('hidden');
 });
+if (els.openPricingFromAuthBtn) {
+  els.openPricingFromAuthBtn.addEventListener('click', () => {
+    els.accountModal.classList.add('hidden');
+    renderPricingPackages();
+    els.pricingModal.classList.remove('hidden');
+  });
+}
+if (els.dashRefreshSitesBtn) {
+  els.dashRefreshSitesBtn.addEventListener('click', loadUserDashboardSites);
+}
 els.pricingActivateBtn.addEventListener('click', () => {
   els.pricingModal.classList.add('hidden');
   els.accountModal.classList.remove('hidden');
@@ -1125,11 +1233,15 @@ els.pricingActivateBtn.addEventListener('click', () => {
 
 els.tabEmailLoginBtn.addEventListener('click', () => {
   state.emailAuthMode = 'login';
+  els.tabEmailLoginBtn.classList.add('active');
+  els.tabEmailSignupBtn.classList.remove('active');
   els.signupNameField.classList.add('hidden');
   els.emailAuthSubmitBtn.textContent = 'Sign In with Email';
 });
 els.tabEmailSignupBtn.addEventListener('click', () => {
   state.emailAuthMode = 'register';
+  els.tabEmailSignupBtn.classList.add('active');
+  els.tabEmailLoginBtn.classList.remove('active');
   els.signupNameField.classList.remove('hidden');
   els.emailAuthSubmitBtn.textContent = 'Create Account';
 });
