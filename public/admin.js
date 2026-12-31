@@ -68,7 +68,13 @@ const els = {
   setRequireSub: document.getElementById('setRequireSub'),
   setSharedToken: document.getElementById('setSharedToken'),
   setMaintenance: document.getElementById('setMaintenance'),
-  setGoogleClientId: document.getElementById('setGoogleClientId'),
+  setSmtpHost: document.getElementById('setSmtpHost'),
+  setSmtpPort: document.getElementById('setSmtpPort'),
+  setSmtpUser: document.getElementById('setSmtpUser'),
+  setSmtpPass: document.getElementById('setSmtpPass'),
+  setSmtpPassHint: document.getElementById('setSmtpPassHint'),
+  setSmtpFromName: document.getElementById('setSmtpFromName'),
+  testSmtpBtn: document.getElementById('testSmtpBtn'),
   setNetlifyToken: document.getElementById('setNetlifyToken'),
   setNetlifyTokenHint: document.getElementById('setNetlifyTokenHint'),
   setWhatsapp: document.getElementById('setWhatsapp'),
@@ -165,7 +171,13 @@ function renderAll() {
   els.setRequireSub.checked = Boolean(ps.requireSubscriptionToDeploy);
   els.setSharedToken.checked = Boolean(ps.allowSharedNetlifyToken);
   els.setMaintenance.checked = Boolean(ps.maintenanceMode);
-  els.setGoogleClientId.value = ps.googleClientId || '';
+  els.setSmtpHost.value = ps.smtpHost || 'smtp.gmail.com';
+  els.setSmtpPort.value = ps.smtpPort || 465;
+  els.setSmtpUser.value = ps.smtpUser || '';
+  els.setSmtpFromName.value = ps.smtpFromName || 'Netlify Site Builder';
+  els.setSmtpPassHint.textContent = ps.hasSmtpPass
+    ? 'App Password saved on server.'
+    : 'No App Password saved yet.';
   els.setWhatsapp.value = ps.whatsappNumber || '';
   els.setTelegram.value = ps.telegramUsername || '';
   els.setContactNote.value = ps.contactNote || '';
@@ -600,11 +612,17 @@ els.platformSettingsForm.addEventListener('submit', async (e) => {
     requireSubscriptionToDeploy: els.setRequireSub.checked,
     allowSharedNetlifyToken: els.setSharedToken.checked,
     maintenanceMode: els.setMaintenance.checked,
-    googleClientId: els.setGoogleClientId.value.trim(),
+    smtpHost: els.setSmtpHost.value.trim(),
+    smtpPort: Number(els.setSmtpPort.value || 465),
+    smtpUser: els.setSmtpUser.value.trim(),
+    smtpFromName: els.setSmtpFromName.value.trim(),
     whatsappNumber: els.setWhatsapp.value.trim(),
     telegramUsername: els.setTelegram.value.trim(),
     contactNote: els.setContactNote.value.trim()
   };
+  if (els.setSmtpPass.value.trim()) {
+    payload.smtpPass = els.setSmtpPass.value.trim();
+  }
   if (els.setNetlifyToken.value.trim()) {
     payload.netlifyToken = els.setNetlifyToken.value.trim();
   }
@@ -618,9 +636,35 @@ els.platformSettingsForm.addEventListener('submit', async (e) => {
     showBanner(els.globalBanner, 'error', esc(data.error || 'Failed to save platform settings.'));
     return;
   }
+  els.setSmtpPass.value = '';
   els.setNetlifyToken.value = '';
   showBanner(els.globalBanner, 'success', 'Platform settings saved!');
   loadOverview();
+});
+
+els.testSmtpBtn.addEventListener('click', async () => {
+  els.testSmtpBtn.disabled = true;
+  showBanner(els.globalBanner, 'info', 'Sending test email via Gmail SMTP...');
+  try {
+    const res = await fetch('/api/admin/test-smtp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        smtpHost: els.setSmtpHost.value.trim(),
+        smtpPort: Number(els.setSmtpPort.value || 465),
+        smtpUser: els.setSmtpUser.value.trim(),
+        smtpPass: els.setSmtpPass.value.trim() || undefined,
+        smtpFromName: els.setSmtpFromName.value.trim()
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'SMTP test failed.');
+    showBanner(els.globalBanner, 'success', `SMTP Test Passed! Test email sent to <strong>${esc(data.to)}</strong>.`);
+  } catch (err) {
+    showBanner(els.globalBanner, 'error', `SMTP Test Failed: ${esc(err.message)}`);
+  } finally {
+    els.testSmtpBtn.disabled = false;
+  }
 });
 
 els.changeAdminPassBtn.addEventListener('click', async () => {
