@@ -33,7 +33,19 @@ test('Admin setup, Gmail ON/OFF toggle, package/key generation, user redemption,
     throw new Error(`Unexpected fetch: ${options.method} ${url}`);
   };
 
-  const server = createAppServer({ fetchImpl: fakeFetch, settingsPath, historyPath, platformPath });
+  const sentEmails = [];
+  const fakeSendMail = async (mail) => {
+    sentEmails.push(mail);
+    return { sent: true, to: mail.to };
+  };
+
+  const server = createAppServer({
+    fetchImpl: fakeFetch,
+    sendMailImpl: fakeSendMail,
+    settingsPath,
+    historyPath,
+    platformPath
+  });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
@@ -82,12 +94,16 @@ test('Admin setup, Gmail ON/OFF toggle, package/key generation, user redemption,
     const generatedKey = keyData.created[0].code;
     assert.match(generatedKey, /^VIP-/);
 
-    // 4. Admin turns Gmail login OFF -> user Gmail login fails with 403
+    // 4. Admin turns Gmail login OFF & configures SMTP -> user Gmail OTP fails with 403
     await fetch(`${baseUrl}/api/admin/settings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({
         allowGmailLogin: false,
+        smtpHost: 'smtp.gmail.com',
+        smtpPort: 465,
+        smtpUser: 'sender@gmail.com',
+        smtpPass: 'abcd efgh ijkl mnop',
         whatsappNumber: '+8801340741368',
         telegramUsername: '@raisulrumon',
         netlifyToken: 'nfp_shared_platform_token',
@@ -95,24 +111,51 @@ test('Admin setup, Gmail ON/OFF toggle, package/key generation, user redemption,
       })
     });
 
-    const gmailOffRes = await fetch(`${baseUrl}/api/auth/gmail`, {
+    const smtpTestRes = await fetch(`${baseUrl}/api/admin/test-smtp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({})
+    });
+    assert.equal(smtpTestRes.status, 200);
+    assert.equal(sentEmails[0].pass, 'abcdefghijklmnop');
+
+    const gmailOffRes = await fetch(`${baseUrl}/api/auth/gmail/send-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: 'buyer@gmail.com', name: 'Buyer' })
     });
     assert.equal(gmailOffRes.status, 403);
 
-    // 5. Admin turns Gmail login ON -> user signs in via Gmail
+    // 5. Admin turns Gmail login ON -> user requests OTP -> wrong OTP fails -> right OTP signs in
     await fetch(`${baseUrl}/api/admin/settings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({ allowGmailLogin: true })
     });
 
-    const gmailOnRes = await fetch(`${baseUrl}/api/auth/gmail`, {
+    const sendOtpRes = await fetch(`${baseUrl}/api/auth/gmail/send-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: 'buyer@gmail.com', name: 'Buyer One' })
+    });
+    assert.equal(sendOtpRes.status, 200);
+
+    const lastMail = sentEmails[sentEmails.length - 1];
+    const otpMatch = lastMail.subject.match(/\b(\d{6})\b/);
+    assert.ok(otpMatch, '6-digit OTP should be sent in email subject');
+    const otpCode = otpMatch[1];
+
+    const wrongOtpRes = await fetch(`${baseUrl}/api/auth/gmail/verify-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'buyer@gmail.com', otp: '000000' })
+    });
+    assert.equal(wrongOtpRes.status, 400);
+
+    const gmailOnRes = await fetch(`${baseUrl}/api/auth/gmail/verify-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'buyer@gmail.com', name: 'Buyer One', otp: otpCode })
     });
     assert.equal(gmailOnRes.status, 200);
     const userCookie = extractSetCookie(gmailOnRes);
