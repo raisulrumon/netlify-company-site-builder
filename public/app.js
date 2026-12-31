@@ -102,9 +102,15 @@ const els = {
   authSection: document.getElementById('authSection'),
   gmailLoginBox: document.getElementById('gmailLoginBox'),
   gmailDisabledNotice: document.getElementById('gmailDisabledNotice'),
+  gmailStep1: document.getElementById('gmailStep1'),
+  gmailStep2: document.getElementById('gmailStep2'),
   gmailAddressInput: document.getElementById('gmailAddressInput'),
   gmailNameInput: document.getElementById('gmailNameInput'),
-  gmailSignInBtn: document.getElementById('gmailSignInBtn'),
+  gmailSendOtpBtn: document.getElementById('gmailSendOtpBtn'),
+  gmailOtpSentNote: document.getElementById('gmailOtpSentNote'),
+  gmailOtpInput: document.getElementById('gmailOtpInput'),
+  gmailVerifyOtpBtn: document.getElementById('gmailVerifyOtpBtn'),
+  gmailBackBtn: document.getElementById('gmailBackBtn'),
   tabEmailLoginBtn: document.getElementById('tabEmailLoginBtn'),
   tabEmailSignupBtn: document.getElementById('tabEmailSignupBtn'),
   emailAuthForm: document.getElementById('emailAuthForm'),
@@ -1246,27 +1252,61 @@ els.tabEmailSignupBtn.addEventListener('click', () => {
   els.emailAuthSubmitBtn.textContent = 'Create Account';
 });
 
-els.gmailSignInBtn.addEventListener('click', async () => {
+els.gmailSendOtpBtn.addEventListener('click', async () => {
   const email = els.gmailAddressInput.value.trim();
   const name = els.gmailNameInput.value.trim();
-  els.gmailSignInBtn.disabled = true;
+  els.gmailSendOtpBtn.disabled = true;
+  showAccountStatus('info', 'Sending 6-digit OTP code to your Gmail...');
   try {
-    const res = await fetch('/api/auth/gmail', {
+    const res = await fetch('/api/auth/gmail/send-otp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, name })
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Gmail sign-in failed.');
+    if (!res.ok) throw new Error(data.error || 'Could not send OTP code.');
+    els.gmailStep1.classList.add('hidden');
+    els.gmailStep2.classList.remove('hidden');
+    els.gmailOtpSentNote.textContent = `Enter the 6-digit code sent to ${data.email}`;
+    els.gmailOtpInput.value = '';
+    showAccountStatus('success', `OTP sent to <strong>${escapeUi(data.email)}</strong>. Check your Gmail inbox (or spam).`);
+  } catch (err) {
+    showAccountStatus('error', escapeUi(err.message));
+  } finally {
+    els.gmailSendOtpBtn.disabled = false;
+  }
+});
+
+els.gmailBackBtn.addEventListener('click', () => {
+  els.gmailStep2.classList.add('hidden');
+  els.gmailStep1.classList.remove('hidden');
+  els.accountStatusBanner.classList.add('hidden');
+});
+
+els.gmailVerifyOtpBtn.addEventListener('click', async () => {
+  const email = els.gmailAddressInput.value.trim();
+  const name = els.gmailNameInput.value.trim();
+  const otp = els.gmailOtpInput.value.trim();
+  els.gmailVerifyOtpBtn.disabled = true;
+  try {
+    const res = await fetch('/api/auth/gmail/verify-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, name, otp })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Invalid OTP code.');
     state.currentUser = data.user;
     state.userQuota = data.quota;
+    els.gmailStep2.classList.add('hidden');
+    els.gmailStep1.classList.remove('hidden');
     renderUserAccountState();
-    showAccountStatus('success', `Signed in with Gmail (${escapeUi(data.user.email)})!`);
+    showAccountStatus('success', `Verified & signed in with Gmail (${escapeUi(data.user.email)})!`);
     loadHistory();
   } catch (err) {
     showAccountStatus('error', escapeUi(err.message));
   } finally {
-    els.gmailSignInBtn.disabled = false;
+    els.gmailVerifyOtpBtn.disabled = false;
   }
 });
 
