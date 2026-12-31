@@ -268,15 +268,42 @@
             </div>
 
             <div class="field" style="margin-top: 1rem;">
-              <label for="setGoogleClientId">Google OAuth Client ID (Optional for live Google Sign-In button)</label>
-              <input id="setGoogleClientId" type="text" placeholder="Leave blank to use built-in Gmail Sign-In">
-            </div>
-
-            <div class="field">
               <label for="setNetlifyToken">Platform Netlify Personal Access Token (Optional update)</label>
               <input id="setNetlifyToken" type="password" placeholder="Leave blank to keep existing saved token">
               <small id="setNetlifyTokenHint" class="hint"></small>
             </div>
+
+            <hr class="sep">
+
+            <h3>Gmail OTP SMTP Settings (6-Digit Login Code)</h3>
+            <p class="hint" style="margin-bottom:0.75rem;">
+              Get a 16-digit Gmail App Password from
+              <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" style="color:#818cf8;">myaccount.google.com/apppasswords &nearr;</a>
+            </p>
+            <div class="grid-2">
+              <div class="field">
+                <label for="setSmtpHost">SMTP Host</label>
+                <input id="setSmtpHost" type="text" value="smtp.gmail.com">
+              </div>
+              <div class="field">
+                <label for="setSmtpPort">SMTP Port</label>
+                <input id="setSmtpPort" type="number" value="465">
+              </div>
+              <div class="field">
+                <label for="setSmtpUser">Sender Gmail Address</label>
+                <input id="setSmtpUser" type="email" placeholder="yourgmail@gmail.com">
+              </div>
+              <div class="field">
+                <label for="setSmtpPass">Gmail App Password (16-char)</label>
+                <input id="setSmtpPass" type="password" autocomplete="off" placeholder="Leave blank to keep saved password">
+                <small id="setSmtpPassHint" class="hint"></small>
+              </div>
+            </div>
+            <div class="field">
+              <label for="setSmtpFromName">Sender Display Name</label>
+              <input id="setSmtpFromName" type="text" value="Netlify Site Builder">
+            </div>
+            <button id="testSmtpBtn" type="button" class="btn btn-success btn-full">Test Gmail SMTP Connection</button>
           </div>
 
           <div class="panel-card">
