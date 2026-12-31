@@ -435,102 +435,165 @@
 
   <!-- User Auth & Dashboard Modal -->
   <div id="accountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
-    <div class="modal-card modal-wide">
-      <div class="modal-header">
-        <div>
-          <h2 id="accountModalTitle">User Account &amp; Subscription Dashboard</h2>
-          <p>Sign in with Gmail or Email, view your site quota, or activate a license key.</p>
+    <div class="modal-card modal-dashboard">
+      <div class="modal-header modal-header-pro">
+        <div class="modal-title-group">
+          <span class="modal-emblem" aria-hidden="true">&#9670;</span>
+          <div>
+            <h2 id="accountModalTitle">User Account &amp; Subscription Dashboard</h2>
+            <p>Manage your subscription plan, site quota, license keys, and deployed websites.</p>
+          </div>
         </div>
-        <button id="closeAccountBtn" type="button" class="btn btn-sm btn-ghost">&times;</button>
+        <button id="closeAccountBtn" type="button" class="btn btn-sm btn-ghost modal-close-x" aria-label="Close">&times;</button>
       </div>
 
-      <div class="modal-body">
+      <div class="modal-body modal-body-scroll">
         <!-- Auth View (Signed Out) -->
-        <div id="authSection">
-          <div id="gmailLoginBox" class="gmail-box">
-            <div class="gmail-box-head">
-              <strong>Sign In with Gmail</strong>
-              <span class="hint">Fast access with your Google @gmail.com address</span>
-            </div>
-            <div class="grid-2" style="margin-top:0.6rem;">
-              <div class="field">
-                <label for="gmailAddressInput">Gmail Address</label>
-                <input id="gmailAddressInput" type="email" placeholder="yourname@gmail.com">
-              </div>
-              <div class="field">
-                <label for="gmailNameInput">Your Name</label>
-                <input id="gmailNameInput" type="text" placeholder="Your Full Name">
-              </div>
-            </div>
-            <button id="gmailSignInBtn" type="button" class="btn btn-gmail btn-full">
-              <span class="g-badge">G</span> Continue with Gmail
+        <div id="authSection" class="auth-split">
+          <div class="auth-promo">
+            <span class="promo-pill">SaaS Site Builder</span>
+            <h3>Launch &amp; Verify Client Websites in Seconds</h3>
+            <p>Create full multi-section company websites, inject HTML <code>&lt;head&gt;</code> verification meta tags, and host across unlimited custom domains on Netlify.</p>
+            <ul class="promo-list">
+              <li>4 Layout Variants &amp; 12 Business Categories</li>
+              <li>Optional EIN / Tax ID &amp; Country Geo Meta</li>
+              <li>1-Click Live Meta Tag Verification Check</li>
+              <li>Instant License Key Activation</li>
+            </ul>
+            <button id="openPricingFromAuthBtn" type="button" class="btn btn-primary-outline btn-sm" style="margin-top:0.5rem;">
+              View Subscription Plans &rarr;
             </button>
           </div>
 
-          <div id="gmailDisabledNotice" class="status-banner info hidden">
-            Gmail Sign-In is currently turned OFF by the administrator. Please use Email &amp; Password below.
-          </div>
-
-          <div class="auth-divider"><span>OR USE EMAIL &amp; PASSWORD</span></div>
-
-          <div class="auth-mode-tabs">
-            <button id="tabEmailLoginBtn" type="button" class="btn btn-sm btn-primary-outline">Sign In</button>
-            <button id="tabEmailSignupBtn" type="button" class="btn btn-sm btn-ghost">Create Account</button>
-          </div>
-
-          <form id="emailAuthForm" style="margin-top:0.75rem;">
-            <div id="signupNameField" class="field hidden">
-              <label for="authNameInput">Full Name</label>
-              <input id="authNameInput" type="text" placeholder="Enter your name">
-            </div>
-            <div class="grid-2">
-              <div class="field">
-                <label for="authEmailInput">Email</label>
-                <input id="authEmailInput" type="email" required placeholder="you@example.com">
+          <div class="auth-form-col">
+            <div id="gmailLoginBox" class="gmail-box">
+              <div class="gmail-box-head">
+                <strong>Quick Gmail Sign-In</strong>
+                <span class="pill-mini">Google @gmail.com</span>
               </div>
-              <div class="field">
-                <label for="authPasswordInput">Password</label>
-                <input id="authPasswordInput" type="password" required minlength="6" placeholder="Min 6 characters">
+              <div class="grid-2" style="margin-top:0.65rem;">
+                <div class="field">
+                  <label for="gmailAddressInput">Gmail Address</label>
+                  <input id="gmailAddressInput" type="email" placeholder="yourname@gmail.com">
+                </div>
+                <div class="field">
+                  <label for="gmailNameInput">Your Name</label>
+                  <input id="gmailNameInput" type="text" placeholder="Your Full Name">
+                </div>
               </div>
+              <button id="gmailSignInBtn" type="button" class="btn btn-gmail btn-full" style="margin-top:0.25rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+                </svg>
+                Continue with Gmail
+              </button>
             </div>
-            <button id="emailAuthSubmitBtn" type="submit" class="btn btn-primary btn-full">Sign In with Email</button>
-          </form>
+
+            <div id="gmailDisabledNotice" class="status-banner info hidden">
+              Gmail Sign-In is currently turned OFF by the administrator. Please use Email &amp; Password below.
+            </div>
+
+            <div class="auth-divider"><span>OR USE EMAIL &amp; PASSWORD</span></div>
+
+            <div class="segmented-tabs">
+              <button id="tabEmailLoginBtn" type="button" class="seg-btn active">Sign In</button>
+              <button id="tabEmailSignupBtn" type="button" class="seg-btn">Create Account</button>
+            </div>
+
+            <form id="emailAuthForm" style="margin-top:0.85rem;">
+              <div id="signupNameField" class="field hidden">
+                <label for="authNameInput">Full Name</label>
+                <input id="authNameInput" type="text" placeholder="Enter your name">
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="authEmailInput">Email</label>
+                  <input id="authEmailInput" type="email" required placeholder="you@example.com">
+                </div>
+                <div class="field">
+                  <label for="authPasswordInput">Password</label>
+                  <input id="authPasswordInput" type="password" required minlength="6" placeholder="Min 6 characters">
+                </div>
+              </div>
+              <button id="emailAuthSubmitBtn" type="submit" class="btn btn-primary btn-full" style="margin-top:0.25rem;">
+                Sign In with Email
+              </button>
+            </form>
+          </div>
         </div>
 
         <!-- Dashboard View (Signed In) -->
         <div id="userDashboardSection" class="hidden">
-          <div class="user-dash-header">
-            <div>
-              <h3 id="dashUserName">User</h3>
-              <p id="dashUserEmail" class="hint"></p>
-            </div>
-            <button id="userLogoutBtn" type="button" class="btn btn-sm btn-danger">Sign Out</button>
-          </div>
-
-          <div class="dash-plan-card">
-            <div class="label-row">
+          <div class="dash-hero-bar">
+            <div class="dash-profile">
+              <div id="dashAvatar" class="dash-avatar">U</div>
               <div>
-                <span class="hint">Active Subscription</span>
-                <h4 id="dashPlanName">No Active Plan</h4>
+                <div class="dash-name-row">
+                  <h3 id="dashUserName">User</h3>
+                  <span id="dashPlanBadge" class="dash-badge">Free Preview</span>
+                </div>
+                <p id="dashUserEmail" class="hint"></p>
               </div>
-              <span id="dashPlanBadge" class="url-pill">Inactive</span>
             </div>
-            <div class="quota-bar-bg">
-              <div id="dashQuotaFill" class="quota-bar-fill" style="width:0%"></div>
-            </div>
-            <div class="label-row" style="margin-top:0.45rem; margin-bottom:0;">
-              <span id="dashQuotaText" class="hint">0 / 0 sites used</span>
-              <span id="dashExpiryText" class="hint"></span>
+            <div class="dash-hero-actions">
+              <button id="openPricingFromDashBtn" type="button" class="btn btn-sm btn-primary-outline">Upgrade / Plans</button>
+              <button id="userLogoutBtn" type="button" class="btn btn-sm btn-danger">Sign Out</button>
             </div>
           </div>
 
-          <div class="sub-block">
-            <label for="redeemKeyInput">Activate Subscription License Key</label>
-            <div class="token-row" style="margin-top:0.4rem;">
-              <input id="redeemKeyInput" type="text" class="mono" placeholder="NSB-XXXX-XXXX-XXXX">
-              <button id="redeemKeyBtn" type="button" class="btn btn-primary">Activate Key</button>
+          <div class="dash-kpi-grid">
+            <div class="dash-kpi">
+              <span>Current Plan</span>
+              <strong id="dashPlanName">No Active Plan</strong>
             </div>
-            <span class="hint">Don't have a key? <button id="openPricingFromDashBtn" type="button" class="inline-link-btn">View Plans &amp; Contact on WhatsApp / Telegram</button></span>
+            <div class="dash-kpi">
+              <span>Sites Deployed</span>
+              <strong id="dashKpiUsed">0</strong>
+            </div>
+            <div class="dash-kpi">
+              <span>Remaining Quota</span>
+              <strong id="dashKpiRemaining">0</strong>
+            </div>
+            <div class="dash-kpi">
+              <span>Validity</span>
+              <strong id="dashKpiDays">-</strong>
+            </div>
+          </div>
+
+          <div class="dash-two-col">
+            <div class="dash-card">
+              <div class="label-row">
+                <strong>Subscription Usage &amp; Quota</strong>
+                <span id="dashQuotaPercent" class="pill-mini">0%</span>
+              </div>
+              <div class="quota-bar-bg">
+                <div id="dashQuotaFill" class="quota-bar-fill" style="width:0%"></div>
+              </div>
+              <div class="label-row" style="margin-top:0.5rem; margin-bottom:0;">
+                <span id="dashQuotaText" class="hint">0 / 0 sites used</span>
+                <span id="dashExpiryText" class="hint"></span>
+              </div>
+
+              <div class="sub-block" style="margin-top:1rem;">
+                <label for="redeemKeyInput">Activate Subscription License Key</label>
+                <div class="token-row" style="margin-top:0.45rem;">
+                  <input id="redeemKeyInput" type="text" class="mono" placeholder="NSB-XXXX-XXXX-XXXX">
+                  <button id="redeemKeyBtn" type="button" class="btn btn-primary">Activate</button>
+                </div>
+                <p class="hint" style="margin-top:0.4rem;">Need a new key or renewal? Contact us directly (no gateway):</p>
+                <div id="dashContactActions" class="dash-contact-btns"></div>
+              </div>
+            </div>
+
+            <div class="dash-card">
+              <div class="label-row" style="margin-bottom:0.65rem;">
+                <strong>My Recent Hosted Websites</strong>
+                <button id="dashRefreshSitesBtn" type="button" class="btn btn-sm btn-ghost">Refresh</button>
+              </div>
+              <div id="dashRecentSites" class="dash-sites-list">
+                <div class="empty-mini">No websites deployed from this account yet.</div>
+              </div>
+            </div>
           </div>
         </div>
 
