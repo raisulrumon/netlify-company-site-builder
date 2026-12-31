@@ -69,7 +69,11 @@ function createInitialData() {
       telegramUsername: 'raisulrumon',
       contactNote:
         'To purchase a subscription or license key, contact us directly on WhatsApp or Telegram. No payment gateway required — instant manual activation!',
-      googleClientId: ''
+      smtpHost: 'smtp.gmail.com',
+      smtpPort: 465,
+      smtpUser: '',
+      smtpPass: '',
+      smtpFromName: 'Netlify Site Builder'
     },
     packages: createDefaultPackages(),
     keys: [],
@@ -289,9 +293,11 @@ function redeemKeyForUser(userId, keyCode, filePath = DEFAULT_PLATFORM_PATH) {
 function getPublicPlatformConfig(filePath = DEFAULT_PLATFORM_PATH) {
   const data = readPlatformData(filePath);
   const s = data.platformSettings;
+  const smtpConfigured = Boolean(String(s.smtpUser || '').trim() && String(s.smtpPass || '').trim());
   return {
     brandName: s.brandName || 'Netlify Site Builder',
     allowGmailLogin: Boolean(s.allowGmailLogin),
+    smtpConfigured,
     allowEmailSignup: Boolean(s.allowEmailSignup),
     requireSubscriptionToDeploy: Boolean(s.requireSubscriptionToDeploy),
     allowSharedNetlifyToken: Boolean(s.allowSharedNetlifyToken),
@@ -299,8 +305,57 @@ function getPublicPlatformConfig(filePath = DEFAULT_PLATFORM_PATH) {
     whatsappNumber: s.whatsappNumber || '',
     telegramUsername: s.telegramUsername || '',
     contactNote: s.contactNote || '',
-    googleClientId: s.googleClientId || '',
     packages: data.packages.filter((p) => p.active !== false)
+  };
+}
+
+function getSafeAdminPlatformSettings(platformSettings = {}) {
+  const hasSmtpPass = Boolean(String(platformSettings.smtpPass || '').trim());
+  const { smtpPass, ...rest } = platformSettings;
+  return {
+    ...rest,
+    hasSmtpPass,
+    smtpConfigured: Boolean(String(platformSettings.smtpUser || '').trim() && hasSmtpPass)
+  };
+}
+
+function createOtpStore() {
+  const map = new Map();
+  return {
+    issue(email, name = '') {
+      const normalized = String(email || '').trim().toLowerCase();
+      const code = String(crypto.randomInt(100000, 1000000));
+      map.set(normalized, {
+        code,
+        name: String(name || '').trim(),
+        expiresAt: Date.now() + 10 * 60 * 1000,
+        attempts: 0
+      });
+      return code;
+    },
+    verify(email, submittedCode) {
+      const normalized = String(email || '').trim().toLowerCase();
+      const entry = map.get(normalized);
+      if (!entry) {
+        return { ok: false, error: 'No verification code found. Please request a new OTP code.' };
+      }
+      if (Date.now() > entry.expiresAt) {
+        map.delete(normalized);
+        return { ok: false, error: 'Verification code expired. Please request a new OTP code.' };
+      }
+      entry.attempts += 1;
+      if (entry.attempts > 5) {
+        map.delete(normalized);
+        return { ok: false, error: 'Too many wrong attempts. Please request a new OTP code.' };
+      }
+      const a = Buffer.from(entry.code);
+      const b = Buffer.from(String(submittedCode || '').trim());
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return { ok: false, error: 'Invalid 6-digit OTP code.' };
+      }
+      map.delete(normalized);
+      return { ok: true, name: entry.name };
+    }
   };
 }
 
@@ -319,5 +374,7 @@ module.exports = {
   isSubscriptionActive,
   getUserQuotaStatus,
   redeemKeyForUser,
-  getPublicPlatformConfig
+  getPublicPlatformConfig,
+  getSafeAdminPlatformSettings,
+  createOtpStore
 };
