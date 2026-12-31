@@ -40,8 +40,11 @@ const {
   sanitizeUser,
   getUserQuotaStatus,
   redeemKeyForUser,
-  getPublicPlatformConfig
+  getPublicPlatformConfig,
+  getSafeAdminPlatformSettings,
+  createOtpStore
 } = require('./src/platform-store');
+const { sendSmtpEmail } = require('./src/smtp-mailer');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
@@ -163,10 +166,12 @@ function getAuthenticatedSession(req, cookieName, expectedRole, platformPath) {
 
 function createAppServer({
   fetchImpl = fetch,
+  sendMailImpl = sendSmtpEmail,
   settingsPath = DEFAULT_SETTINGS_PATH,
   historyPath = DEFAULT_HISTORY_PATH,
   platformPath = DEFAULT_PLATFORM_PATH
 } = {}) {
+  const otpStore = createOtpStore();
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = url.pathname;
@@ -280,7 +285,63 @@ function createAppServer({
         return;
       }
 
-      if (pathname === '/api/auth/gmail' && req.method === 'POST') {
+      if (pathname === '/api/auth/gmail/send-otp' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const data = readPlatformData(platformPath);
+        const ps = data.platformSettings;
+
+        if (!ps.allowGmailLogin) {
+          sendJson(res, 403, { error: 'Gmail Sign-In is currently turned OFF by Admin.' });
+          return;
+        }
+
+        const email = String(body.email || '').trim().toLowerCase();
+        const name = String(body.name || '').trim();
+        if (!/^[^\s@]+@(gmail\.com|googlemail\.com)$/i.test(email)) {
+          sendJson(res, 400, { error: 'Please enter a valid @gmail.com address.' });
+          return;
+        }
+
+        const existingUser = data.users.find((u) => u.email === email);
+        if (existingUser && existingUser.status === 'suspended') {
+          sendJson(res, 403, { error: 'Your account is suspended. Please contact admin.' });
+          return;
+        }
+
+        if (!ps.smtpUser || !ps.smtpPass) {
+          sendJson(res, 400, {
+            error: 'Gmail SMTP is not configured in /admin Settings yet. Please ask Admin to add Gmail SMTP & App Password.'
+          });
+          return;
+        }
+
+        const otpCode = otpStore.issue(email, name);
+        const brand = ps.brandName || 'Netlify Site Builder';
+        await sendMailImpl({
+          host: ps.smtpHost || 'smtp.gmail.com',
+          port: Number(ps.smtpPort || 465),
+          user: ps.smtpUser,
+          pass: ps.smtpPass,
+          fromName: ps.smtpFromName || brand,
+          to: email,
+          subject: `${otpCode} is your ${brand} verification code`,
+          html: `
+            <div style="font-family:Segoe UI,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;">
+              <h2 style="margin:0 0 12px;color:#0f172a;">${brand} Verification Code</h2>
+              <p style="color:#475569;font-size:15px;">Use this 6-digit OTP code to sign in with your Gmail account:</p>
+              <div style="font-size:32px;font-weight:800;letter-spacing:8px;color:#4f46e5;background:#eef2ff;padding:14px 20px;border-radius:10px;text-align:center;margin:18px 0;">
+                ${otpCode}
+              </div>
+              <p style="color:#64748b;font-size:13px;">This code expires in 10 minutes. If you didn't request this, ignore this email.</p>
+            </div>
+          `
+        });
+
+        sendJson(res, 200, { sent: true, email });
+        return;
+      }
+
+      if (pathname === '/api/auth/gmail/verify-otp' && req.method === 'POST') {
         const body = await readJsonBody(req);
         const data = readPlatformData(platformPath);
         if (!data.platformSettings.allowGmailLogin) {
@@ -288,32 +349,20 @@ function createAppServer({
           return;
         }
 
-        let email = String(body.email || '').trim().toLowerCase();
-        let name = String(body.name || '').trim();
-
-        // Optional Google Identity Services credential verification when configured
-        if (body.credential && data.platformSettings.googleClientId) {
-          const tokenInfoRes = await fetchImpl(
-            `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(body.credential)}`
-          );
-          if (!tokenInfoRes.ok) {
-            sendJson(res, 401, { error: 'Google token verification failed.' });
-            return;
-          }
-          const info = await tokenInfoRes.json();
-          if (info.aud !== data.platformSettings.googleClientId) {
-            sendJson(res, 401, { error: 'Google Client ID mismatch.' });
-            return;
-          }
-          email = String(info.email || '').toLowerCase();
-          name = String(info.name || email.split('@')[0]);
-        }
-
+        const email = String(body.email || '').trim().toLowerCase();
+        const otp = String(body.otp || '').trim();
         if (!/^[^\s@]+@(gmail\.com|googlemail\.com)$/i.test(email)) {
           sendJson(res, 400, { error: 'Please enter a valid @gmail.com address.' });
           return;
         }
 
+        const check = otpStore.verify(email, otp);
+        if (!check.ok) {
+          sendJson(res, 400, { error: check.error });
+          return;
+        }
+
+        const fallbackName = String(body.name || check.name || '').trim();
         let user = data.users.find((u) => u.email === email);
         if (user && user.status === 'suspended') {
           sendJson(res, 403, { error: 'Your account is suspended. Please contact admin.' });
@@ -322,7 +371,7 @@ function createAppServer({
         if (!user) {
           user = {
             id: crypto.randomUUID(),
-            name: name || email.split('@')[0],
+            name: fallbackName || email.split('@')[0],
             email,
             authProvider: 'gmail',
             passwordHash: '',
@@ -335,7 +384,8 @@ function createAppServer({
           data.users.unshift(user);
         } else {
           user.lastLoginAt = new Date().toISOString();
-          if (name && !user.name) user.name = name;
+          user.authProvider = 'gmail';
+          if (fallbackName && !user.name) user.name = fallbackName;
         }
 
         writePlatformData(data, platformPath);
@@ -486,7 +536,7 @@ function createAppServer({
               redeemedKeys,
               totalDeploys: history.length
             },
-            platformSettings: data.platformSettings,
+            platformSettings: getSafeAdminPlatformSettings(data.platformSettings),
             packages: data.packages,
             keys: data.keys,
             users,
@@ -529,7 +579,15 @@ function createAppServer({
             ps.telegramUsername = body.telegramUsername.trim().replace(/^@/, '');
           }
           if (typeof body.contactNote === 'string') ps.contactNote = body.contactNote.trim();
-          if (typeof body.googleClientId === 'string') ps.googleClientId = body.googleClientId.trim();
+          if (typeof body.smtpHost === 'string' && body.smtpHost.trim()) ps.smtpHost = body.smtpHost.trim();
+          if (body.smtpPort) ps.smtpPort = Number(body.smtpPort) || 465;
+          if (typeof body.smtpUser === 'string') ps.smtpUser = body.smtpUser.trim();
+          if (typeof body.smtpPass === 'string' && body.smtpPass.trim()) {
+            ps.smtpPass = body.smtpPass.replace(/\s+/g, '');
+          }
+          if (typeof body.smtpFromName === 'string' && body.smtpFromName.trim()) {
+            ps.smtpFromName = body.smtpFromName.trim();
+          }
 
           if (typeof body.netlifyToken === 'string' && body.netlifyToken.trim()) {
             const cleanToken = body.netlifyToken.trim();
@@ -541,9 +599,33 @@ function createAppServer({
 
           writePlatformData(data, platformPath);
           sendJson(res, 200, {
-            platformSettings: data.platformSettings,
+            platformSettings: getSafeAdminPlatformSettings(data.platformSettings),
             netlifySettings: getPublicSettings(settingsPath)
           });
+          return;
+        }
+
+        if (pathname === '/api/admin/test-smtp' && req.method === 'POST') {
+          const body = await readJsonBody(req);
+          const ps = data.platformSettings;
+          const smtpHost = String(body.smtpHost || ps.smtpHost || 'smtp.gmail.com').trim();
+          const smtpPort = Number(body.smtpPort || ps.smtpPort || 465);
+          const smtpUser = String(body.smtpUser || ps.smtpUser || '').trim();
+          const smtpPass = String(body.smtpPass || ps.smtpPass || '').replace(/\s+/g, '');
+          const smtpFromName = String(body.smtpFromName || ps.smtpFromName || ps.brandName || 'Netlify Site Builder').trim();
+          const testTo = String(body.testTo || smtpUser).trim();
+
+          await sendMailImpl({
+            host: smtpHost,
+            port: smtpPort,
+            user: smtpUser,
+            pass: smtpPass,
+            fromName: smtpFromName,
+            to: testTo,
+            subject: `${smtpFromName} — SMTP Test Successful`,
+            html: `<p>Your Gmail SMTP configuration is working! OTP emails will be sent from <strong>${smtpUser}</strong>.</p>`
+          });
+          sendJson(res, 200, { sent: true, to: testTo });
           return;
         }
 
